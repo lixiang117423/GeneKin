@@ -1,6 +1,6 @@
 [project]
 name = "genekin-backend"
-version = "0.7.0"
+version = "0.7.1"
 description = "GeneKin local-first AI-driven gene family analysis backend"
 requires-python = ">=3.11"
 dependencies = [

@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import csv
+import functools
 import json
+import platform
 import re
 from pathlib import Path
 from typing import Any
 
+from genekin import __version__
 from genekin.ai.client import (
     OpenAICompatibleClient,
     _extract_json_object,
     _infer_plot_actions,
     _sanitize_plot_patch,
+    _strip_thinking_tags,
     assemble_grounded_context,
     assert_no_raw_sequences,
     provider_has_credentials,
@@ -25,7 +29,33 @@ from genekin.contracts.ai import (
     EvidenceCitation,
 )
 from genekin.contracts.pipeline import StepId, StepRunRecord, StepStatus
+from genekin.contracts.plot import PlotSpec
 from genekin.contracts.workspace import ProjectMetadata
+from genekin.engine.tool_detector import detect_all_tools
+
+
+@functools.lru_cache(maxsize=1)
+def _cached_software_environment() -> dict[str, Any]:
+    """缓存当前运行环境的软件与生信引擎版本清单，避免每次对话重复拉起版本探针子进程。"""
+    tools: list[dict[str, Any]] = []
+    for t in detect_all_tools():
+        ver = (t.version or "").splitlines()[0].strip() if t.version else "not-detected"
+        tools.append(
+            {
+                "tool_id": t.tool_id,
+                "display_name": t.display_name,
+                "version": ver,
+                "available": t.available,
+                "license_zone": t.license_zone,
+                "spdx_license": t.spdx_license,
+            }
+        )
+    return {
+        "genekin_version": __version__,
+        "python_version": platform.python_version(),
+        "platform": f"{platform.system()} {platform.machine()}",
+        "tools": tools,
+    }
 
 
 def _read_tsv(path: Path) -> list[dict[str, str]]:
@@ -68,14 +98,84 @@ def _load_project_tables(project: ProjectMetadata) -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             pass
 
+    leaf_to_group: dict[str, str] = {}
+    subfam_path = ws / "M4_phylogeny" / "subfamilies.json"
+    if subfam_path.is_file():
+        try:
+            sf_data = json.loads(subfam_path.read_text(encoding="utf-8"))
+            if isinstance(sf_data.get("leaf_to_group"), dict):
+                leaf_to_group = {str(k): str(v) for k, v in sf_data["leaf_to_group"].items()}
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    member_dup_mode: dict[str, str] = {}
+    syn_plot_path = ws / "M6_synteny" / "synteny_plot_data.json"
+    if syn_plot_path.is_file():
+        try:
+            sp_data = json.loads(syn_plot_path.read_text(encoding="utf-8"))
+            for item in sp_data.get("members", []):
+                if isinstance(item, dict) and item.get("renamed_id"):
+                    member_dup_mode[str(item["renamed_id"])] = str(item.get("primary_mode", ""))
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    promoter_genes: list[dict[str, Any]] = []
+    prom_plot_path = ws / "M8_promoter" / "promoter_plot_data.json"
+    if prom_plot_path.is_file():
+        try:
+            pp_data = json.loads(prom_plot_path.read_text(encoding="utf-8"))
+            if isinstance(pp_data.get("genes"), list):
+                promoter_genes = [g for g in pp_data["genes"] if isinstance(g, dict)]
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    domains_meta: dict[str, Any] = {}
+    domains_path = ws / "M2_identify" / "domains.json"
+    if domains_path.is_file():
+        try:
+            d_raw = json.loads(domains_path.read_text(encoding="utf-8"))
+            if isinstance(d_raw, dict):
+                quarantined = d_raw.get("quarantined") or []
+                domains_meta = {
+                    "threshold_mode": d_raw.get("threshold_mode"),
+                    "min_domain_coverage": d_raw.get("min_domain_coverage"),
+                    "quarantined_count": len(quarantined),
+                    "quarantined_sample": [
+                        {
+                            k: q.get(k)
+                            for k in ("gene_id", "raw_gene_id", "reason", "best_score", "best_coverage")
+                            if k in q
+                        }
+                        for q in quarantined[:30]
+                        if isinstance(q, dict)
+                    ],
+                }
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    pangenome_summary: dict[str, Any] = {}
+    pan_path = ws / "V2_pangenome" / "pangenome_summary.json"
+    if pan_path.is_file():
+        try:
+            p_raw = json.loads(pan_path.read_text(encoding="utf-8"))
+            if isinstance(p_raw, dict):
+                pangenome_summary = p_raw
+        except (OSError, json.JSONDecodeError):
+            pass
+
     return {
         "id_map": id_map,
         "props": props,
         "composite_rows": composite_rows,
+        "leaf_to_group": leaf_to_group,
+        "member_dup_mode": member_dup_mode,
         "synteny_pairs": synteny_pairs,
         "kaks_rows": kaks_rows,
         "promoter_rows": promoter_rows,
+        "promoter_genes": promoter_genes,
         "expr_rows": expr_rows,
+        "domains_meta": domains_meta,
+        "pangenome_summary": pangenome_summary,
     }
 
 
@@ -191,6 +291,7 @@ def _detect_intents(question: str) -> set[str]:
         ("promoter", ("启动子", "顺式", "元件", "胁迫", "激素", "光响应", "发育", "w-box", "gc", "promoter", "cis", "motif", "stress", "hormone")),
         ("expression", ("表达", "tau", "组织特异", "转录组", "tpm", "fpkm", "expression", "tissue", "diverg")),
         ("pangenome", ("泛基因", "pav", "cnv", "heaps", "核心基因", "品系", "开放", "pangenome", "pan-genome", "core", "dispensable")),
+        ("provenance", ("软件", "版本", "工具", "参数", "阈值", "护栏", "质控", "耗时", "时间", "输入文件", "许可", "license", "version", "software", "tool", "parameter", "threshold", "guardrail", "qc", "runtime", "duration", "method", "方法")),
     )
     for tag, keywords in rules:
         if any(k in q for k in keywords):
@@ -287,10 +388,49 @@ def _build_retrieved_evidence(
         ]
         pos_pairs = [p for p in valid_kaks if (p["ka_ks"] or 0.0) > 1.0]
         highest_kaks = sorted(valid_kaks, key=lambda x: x["ka_ks"] or 0.0, reverse=True)[:5]
+        lowest_kaks = sorted(valid_kaks, key=lambda x: x["ka_ks"] or 0.0)[:5]
+        wgd_anchors = [p for p in valid_kaks if p.get("dup_type") == "WGD_Segmental"][:10]
         evidence["positive_selection_pairs"] = pos_pairs[:10]
         evidence["highest_kaks_pairs"] = highest_kaks
+        evidence["lowest_kaks_pairs"] = lowest_kaks
+        if wgd_anchors:
+            evidence["wgd_anchor_kaks_pairs"] = wgd_anchors
 
     if tables["synteny_pairs"]:
+        kaks_lookup: dict[tuple[str, str], dict[str, Any]] = {}
+        for kr in tables["kaks_rows"]:
+            ka_key = (kr.get("gene_a", ""), kr.get("gene_b", ""))
+            kaks_lookup[ka_key] = {
+                "ka": _to_float(kr.get("ka")),
+                "ks": _to_float(kr.get("ks")),
+                "ka_ks": _to_float(kr.get("ka_ks")),
+                "saturated": str(kr.get("saturated", "")).lower() == "true",
+                "selection_regime": kr.get("selection_regime", ""),
+            }
+        pairs_by_type: dict[str, list[dict[str, Any]]] = {}
+        for r in tables["synteny_pairs"]:
+            dt = r.get("dup_type", "Other") or "Other"
+            bucket = pairs_by_type.setdefault(dt, [])
+            if len(bucket) >= 15:
+                continue
+            ga, gb = r.get("gene_a", ""), r.get("gene_b", "")
+            kinfo = kaks_lookup.get((ga, gb)) or kaks_lookup.get((gb, ga)) or {}
+            entry: dict[str, Any] = {
+                "gene_a": ga,
+                "gene_b": gb,
+                "dup_type": dt,
+                "pident": _to_float(r.get("pident")),
+            }
+            if kinfo:
+                entry.update(
+                    {
+                        "ks": kinfo.get("ks"),
+                        "ka_ks": kinfo.get("ka_ks"),
+                        "saturated": kinfo.get("saturated"),
+                    }
+                )
+            bucket.append(entry)
+        evidence["synteny_pairs_by_type"] = pairs_by_type
         evidence["top_synteny_pairs"] = [
             {
                 "gene_a": r.get("gene_a", ""),
@@ -300,6 +440,150 @@ def _build_retrieved_evidence(
             }
             for r in tables["synteny_pairs"][:8]
         ]
+
+    # 全成员跨模块精简目录（无任何原始序列，支持任意染色体/亚家族/结构域/外显子/复制模式精准问答）
+    if tables["id_map"]:
+        props_by_id = {r.get("gene_id", ""): r for r in tables["props"]}
+        comp_by_id = {str(r.get("renamed_id", "")): r for r in tables["composite_rows"]}
+        prom_by_id = {
+            r.get("renamed_id") or r.get("gene_id", ""): r for r in tables["promoter_rows"]
+        }
+        leaf_to_group: dict[str, str] = tables.get("leaf_to_group", {})
+        member_dup_mode: dict[str, str] = tables.get("member_dup_mode", {})
+
+        genes_by_chrom: dict[str, list[str]] = {}
+        genes_by_subfamily: dict[str, list[str]] = {}
+        genes_by_dup_mode: dict[str, list[str]] = {}
+        multi_domain_genes: list[dict[str, Any]] = []
+        catalog_rows: list[str] = []
+
+        for row in tables["id_map"]:
+            rid = row.get("renamed_id", "")
+            if not rid:
+                continue
+            chrom_label = _fmt_chr(row.get("chrom", ""))
+            genes_by_chrom.setdefault(chrom_label, []).append(rid)
+
+            prop = props_by_id.get(rid, {})
+            comp = comp_by_id.get(rid, {})
+            prom = prom_by_id.get(rid, {})
+            subfam = str(comp.get("group") or leaf_to_group.get(rid) or "-")
+            if subfam != "-":
+                genes_by_subfamily.setdefault(subfam, []).append(rid)
+            dup_mode = member_dup_mode.get(rid) or "-"
+            if dup_mode != "-":
+                genes_by_dup_mode.setdefault(dup_mode, []).append(rid)
+
+            dom_n = _to_int(row.get("domain_count")) or 0
+            len_aa = _to_int(prop.get("length_aa") or row.get("protein_length")) or 0
+            if dom_n >= 2:
+                multi_domain_genes.append(
+                    {
+                        "renamed_id": rid,
+                        "chrom": chrom_label,
+                        "domain_count": dom_n,
+                        "length_aa": len_aa,
+                        "subfamily": subfam,
+                    }
+                )
+
+            cis_txt = (
+                f"{prom.get('Light', 0)}/{prom.get('Hormone', 0)}/{prom.get('Stress', 0)}/{prom.get('Development', 0)}"
+                if prom
+                else "-"
+            )
+            stable_flag = (
+                "Y" if str(prop.get("stable", "")).lower() == "true" else ("N" if prop else "-")
+            )
+            catalog_rows.append(
+                "|".join(
+                    [
+                        rid,
+                        row.get("raw_gene_id", ""),
+                        chrom_label,
+                        f"{row.get('start', '')}-{row.get('end', '')}",
+                        row.get("strand", ""),
+                        str(len_aa),
+                        str(prop.get("mw_kda", "-")),
+                        str(prop.get("pi", "-")),
+                        str(prop.get("instability_index", "-")),
+                        stable_flag,
+                        str(prop.get("gravy", "-")),
+                        str(dom_n),
+                        str(comp.get("exon_count", "-")),
+                        subfam,
+                        dup_mode,
+                        cis_txt,
+                    ]
+                )
+            )
+
+        evidence["genes_by_chrom"] = {
+            k: genes_by_chrom[k]
+            for k in sorted(
+                genes_by_chrom,
+                key=lambda c: (0, int(c[3:])) if c.startswith("Chr") and c[3:].isdigit() else (1, c),
+            )
+        }
+        if genes_by_subfamily:
+            evidence["genes_by_subfamily"] = genes_by_subfamily
+        if genes_by_dup_mode:
+            evidence["genes_by_dup_mode"] = genes_by_dup_mode
+        if multi_domain_genes:
+            evidence["multi_domain_genes"] = multi_domain_genes[:40]
+
+        header = "id|raw_id|chr|start-end|strand|aa|kDa|pI|II|stable|gravy|domains|exons|subfamily|dup_mode|Light/Hormone/Stress/Dev"
+        evidence["member_catalog_header"] = header
+        if len(catalog_rows) <= 150:
+            evidence["member_catalog_rows"] = catalog_rows
+        else:
+            # 超大家族（>150 成员）按问题提及的染色体/亚家族/复制模式精准抽样，控制上下文长度
+            q_low = question.lower()
+            filtered = [
+                line
+                for line in catalog_rows
+                if any(
+                    tok and tok.lower() in q_low
+                    for tok in (line.split("|")[2], line.split("|")[13], line.split("|")[14])
+                )
+            ]
+            evidence["member_catalog_rows"] = (filtered or catalog_rows)[:80]
+            evidence["member_catalog_truncated_from"] = len(catalog_rows)
+
+    # 启动子具体顺式元件（如 W-box、ABRE、G-box）按基因计数排行
+    if tables.get("promoter_genes"):
+        motif_map: dict[str, list[tuple[str, int]]] = {}
+        for g in tables["promoter_genes"]:
+            rid = str(g.get("renamed_id", ""))
+            els = g.get("elements")
+            if not rid or not isinstance(els, dict):
+                continue
+            for m_name, cnt in els.items():
+                c_int = _to_int(cnt) or 0
+                if c_int > 0:
+                    motif_map.setdefault(str(m_name), []).append((rid, c_int))
+
+        q_low = question.lower()
+        target_motifs: list[str] = [
+            str(item["name"])
+            for item in m8.get("top_elements", [])[:6]
+            if isinstance(item, dict) and item.get("name")
+        ]
+        for m_name in motif_map:
+            if m_name.lower() in q_low and m_name not in target_motifs:
+                target_motifs.append(m_name)
+
+        top_by_motif: dict[str, list[dict[str, Any]]] = {}
+        for m_name in target_motifs:
+            hits = motif_map.get(m_name, [])
+            if not hits:
+                continue
+            hits.sort(key=lambda x: (-x[1], x[0]))
+            top_by_motif[m_name] = [
+                {"renamed_id": rid, "count": cnt} for rid, cnt in hits[:6]
+            ]
+        if top_by_motif:
+            evidence["top_genes_by_motif"] = top_by_motif
 
     # 按意图精准补充引用徽章
     if "count" in intents or "chrom" in intents or not intents:
@@ -368,12 +652,107 @@ def _fmt_chr(chrom: str) -> str:
     return f"Chr{c}" if c.isdigit() else c
 
 
+def _build_project_dossier(
+    project: ProjectMetadata,
+    steps: dict[StepId, StepRunRecord],
+    tables: dict[str, Any],
+    plots: list[PlotSpec] | None = None,
+) -> dict[str, Any]:
+    """构建完整项目元数据、软件版本、参数、质控护栏与图件规格档案（零原始序列）。"""
+    input_assets = []
+    for asset in project.assets:
+        item: dict[str, Any] = {
+            "role": asset.role,
+            "filename": Path(asset.path).name,
+        }
+        if asset.checksum:
+            item["size_bytes"] = asset.checksum.size_bytes
+            item["md5"] = asset.checksum.md5
+            item["sha256_prefix"] = asset.checksum.sha256[:16]
+        input_assets.append(item)
+
+    steps_audit: dict[str, Any] = {}
+    for sid in StepId:
+        rec = steps.get(sid)
+        if rec is None:
+            continue
+        steps_audit[sid.value] = {
+            "status": rec.status.value,
+            "params": rec.params,
+            "duration_sec": round(rec.duration_sec, 3) if rec.duration_sec is not None else None,
+            "started_at": rec.started_at.isoformat() if rec.started_at else None,
+            "finished_at": rec.finished_at.isoformat() if rec.finished_at else None,
+            "artifacts": [Path(a).name for a in rec.artifacts],
+            "guardrails": [
+                {
+                    "id": g.guardrail_id,
+                    "title": g.title,
+                    "level": g.level.value if hasattr(g.level, "value") else str(g.level),
+                    "summary": g.summary,
+                    "metrics": g.metrics,
+                    "hint": g.actionable_hint,
+                }
+                for g in rec.guardrails
+            ],
+            "error_message": rec.error_message,
+        }
+
+    dossier: dict[str, Any] = {
+        "project_metadata": {
+            "project_id": project.project_id,
+            "name": project.name,
+            "species_name": project.species_name,
+            "family_name": project.family_name,
+            "pfam_ids": project.pfam_ids,
+            "analysis_mode": project.mode.value if hasattr(project.mode, "value") else str(project.mode),
+            "created_at": project.created_at.isoformat(),
+            "updated_at": project.updated_at.isoformat(),
+            "input_assets": input_assets,
+        },
+        "software_environment": _cached_software_environment(),
+        "pipeline_steps_audit": steps_audit,
+    }
+    if tables.get("domains_meta"):
+        dossier["domain_filtering_audit"] = tables["domains_meta"]
+    if tables.get("pangenome_summary"):
+        dossier["pangenome_summary"] = tables["pangenome_summary"]
+    if tables.get("expr_rows"):
+        parsed_expr = [
+            {
+                "gene_id": r.get("renamed_id") or r.get("gene_id", ""),
+                "tau": _to_float(r.get("tau")),
+                "max_tissue": r.get("max_tissue", ""),
+                "max_expr": _to_float(r.get("max_expr")),
+            }
+            for r in tables["expr_rows"]
+            if _to_float(r.get("tau")) is not None
+        ]
+        if parsed_expr:
+            by_tau = sorted(parsed_expr, key=lambda x: x["tau"] or 0.0, reverse=True)
+            dossier["expression_top_specific_tau"] = by_tau[:8]
+            dossier["expression_most_constitutive_tau"] = list(reversed(by_tau[-8:]))
+    if plots:
+        dossier["figure_specs"] = [
+            {
+                "figure_id": p.figure_id,
+                "title": p.title,
+                "palette_name": p.palette_name,
+                "canvas": p.canvas.model_dump(mode="json") if hasattr(p.canvas, "model_dump") else p.canvas,
+                "bootstrap_threshold": p.bootstrap_threshold,
+                "extra": p.extra,
+            }
+            for p in plots
+        ]
+    return dossier
+
+
 def _local_grounded_answer(
     question: str,
     context: AIGroundedContext,
     evidence: dict[str, Any],
     matched_genes: list[dict[str, Any]],
     language: str,
+    dossier: dict[str, Any] | None = None,
 ) -> str:
     """无外接 API Key 时基于真实分析结果直接精准回答用户问题（零幻觉）。"""
     facts = context.facts
@@ -454,8 +833,8 @@ def _local_grounded_answer(
                 f"其中单结构域 {single} 个，双/多结构域 {multi} 个）。各染色体分布：{chr_txt}。"
             )
 
-    # 3. 染色体分布专项
-    if "chrom" in intents and "count" not in intents and m2.get("chrom_distribution"):
+    # 3. 染色体分布专项（即使问题同时含“多少”，仍输出最值与完整逐条统计）
+    if "chrom" in intents and m2.get("chrom_distribution"):
         chrom_dist = m2["chrom_distribution"]
         ordered_chr = sorted(chrom_dist.items(), key=lambda kv: (0, int(kv[0])) if kv[0].isdigit() else (1, kv[0]))
         max_n = max(chrom_dist.values())
@@ -464,7 +843,7 @@ def _local_grounded_answer(
         min_chrs = [_fmt_chr(c) for c, n in ordered_chr if n == min_n]
         if language == "en":
             parts.append(
-                f"Chromosomal counts across {len(ordered_chr)} chromosomes: "
+                f"Chromosomal distribution across {len(ordered_chr)} chromosomes: "
                 + ", ".join(f"{_fmt_chr(c)} ({n})" for c, n in ordered_chr)
                 + f". Highest: {', '.join(max_chrs)} ({max_n}); lowest: {', '.join(min_chrs)} ({min_n})."
             )
@@ -624,6 +1003,39 @@ def _local_grounded_answer(
                 else "当前项目尚未运行 V2 泛基因家族分析。"
             )
 
+    # 12. 软件版本、运行参数、质控护栏与耗时溯源
+    if "provenance" in intents and dossier:
+        env = dossier.get("software_environment", {})
+        tools_avail = [
+            f"{t['display_name']} ({t['version']}, {t['spdx_license']})"
+            for t in env.get("tools", [])
+            if t.get("available")
+        ]
+        steps_audit = dossier.get("pipeline_steps_audit", {})
+        step_durs = [
+            f"{sid}: {info['duration_sec']}s"
+            for sid, info in steps_audit.items()
+            if info.get("status") == "completed" and info.get("duration_sec") is not None
+        ]
+        guardrail_lines = []
+        for sid, info in steps_audit.items():
+            for g in info.get("guardrails", []):
+                guardrail_lines.append(f"{g['id']} ({g['level']}): {g['summary']}")
+        if language == "en":
+            parts.append(
+                f"GeneKin **v{env.get('genekin_version')}** (Python {env.get('python_version')}, {env.get('platform')}). "
+                f"Detected engines: {', '.join(tools_avail) or 'built-in Python engines'}. "
+                + (f"Step durations: {', '.join(step_durs)}. " if step_durs else "")
+                + (f"Guardrails: {'; '.join(guardrail_lines[:5])}." if guardrail_lines else "")
+            )
+        else:
+            parts.append(
+                f"当前运行环境为 **GeneKin v{env.get('genekin_version')}**（Python {env.get('python_version')}，{env.get('platform')}）。"
+                f"已探测到的底层引擎与版本：{'；'.join(tools_avail) or '内置 Python 引擎'}。"
+                + (f" 各步骤耗时：{'、'.join(step_durs)}。" if step_durs else "")
+                + (f" 自动化质控护栏：{'；'.join(guardrail_lines[:5])}。" if guardrail_lines else "")
+            )
+
     if not parts:
         # 兜底给全局精炼事实卡片，覆盖最核心数字
         confirmed = m2.get("confirmed_count", "-")
@@ -646,8 +1058,9 @@ async def answer_analysis_question(
     steps: dict[StepId, StepRunRecord],
     request: AIChatRequest,
     effective_provider: AIProviderConfig | None,
+    plots: list[PlotSpec] | None = None,
 ) -> AIChatResponse:
-    """结合项目真实结构化统计与 TSV 表检索回答用户自然语言问题（Live LLM 优先，离线精准回退）。"""
+    """结合项目全量结构化分析结果、软件版本/参数/护栏档案与 TSV 表检索回答用户自然语言问题（Live LLM 优先，离线精准回退）。"""
     policy = effective_provider.privacy_policy if effective_provider else None
     context = (
         assemble_grounded_context(project, steps, scope=request.scope, privacy_policy=policy)
@@ -656,11 +1069,19 @@ async def answer_analysis_question(
     )
     tables = _load_project_tables(project)
     evidence, matched_genes, citations = _build_retrieved_evidence(request.question, context, tables)
+    dossier = _build_project_dossier(project, steps, tables, plots=plots)
     tool_actions = _infer_plot_actions(request.question)
     suggestions = _suggested_questions(context, request.language)
 
     if not provider_has_credentials(effective_provider):
-        ans = _local_grounded_answer(request.question, context, evidence, matched_genes, request.language)
+        ans = _local_grounded_answer(
+            request.question,
+            context,
+            evidence,
+            matched_genes,
+            request.language,
+            dossier=dossier,
+        )
         if tool_actions:
             prefix = (
                 "Applied your plot adjustment command and refreshed the canvas.\n\n"
@@ -683,22 +1104,19 @@ async def answer_analysis_question(
     lang_label = "Simplified Chinese (简体中文)" if request.language == "zh" else "English"
     system_prompt = (
         "You are GeneKin's zero-hallucination bioinformatics research Q&A assistant. "
-        f"Answer directly, clearly, and concisely in {lang_label} based STRICTLY on the provided `grounded_context` and `retrieved_evidence` JSON. "
+        f"Answer directly, accurately, and concisely in {lang_label} using clean Markdown based STRICTLY on the provided `project_dossier`, `grounded_context`, and `retrieved_evidence` JSON. "
         "HARD RULES:\n"
-        "1. Every number, gene count, gene ID, chromosomal location, Ka/Ks value, and cis-element count MUST come verbatim from the provided JSON. Never invent or guess.\n"
-        "2. Answer the user's exact question directly in the first sentence, then provide supporting breakdown and practical biological meaning.\n"
-        "3. If a metric or module is missing (e.g. M9 expression not uploaded), explicitly state that it has not been run yet.\n"
-        "4. Return a JSON object with keys: `answer` (string, clean markdown), and optional `plot_patch` "
-        "(ONLY if the user explicitly asked to tweak figure palette/width/bootstrap; allowed keys: "
-        "`palette_name` in ['okabe_ito','plant_fifty','nature'], `canvas` as {preset:'single_column'|'double_column', width_mm:85|175}, `bootstrap_threshold` 0-100)."
+        "1. Every number, gene count, gene ID, chromosomal location, subfamily, domain count, exon count, duplication pair, Ka/Ks value, cis-element count, software version, parameter, threshold, guardrail metric, and runtime MUST come verbatim from the provided JSON. Never invent or guess.\n"
+        "2. Answer the user's exact question directly in the first sentence. When comparing chromosomes, subfamilies, genes, pairs, tools, or parameters, use a compact Markdown table or bullet list, followed by concise practical/biological interpretation.\n"
+        "3. You have full access to the entire project's structured data: `project_dossier` (project metadata, input assets & checksums, live `software_environment` with exact tool versions & licenses, `pipeline_steps_audit` with every step's params/duration/guardrails/artifacts, `domain_filtering_audit`, `figure_specs`, `pangenome_summary`, `expression_*`), `grounded_context` (M1–M9 summaries), and `retrieved_evidence` (`chrom_distribution`, `genes_by_chrom`, `genes_by_subfamily`, `genes_by_dup_mode`, `multi_domain_genes`, `member_catalog_rows`, `synteny_pairs_by_type`, `top_genes_by_motif`, `positive_selection_pairs`, `highest_kaks_pairs`, `lowest_kaks_pairs`, `wgd_anchor_kaks_pairs`). Always inspect these fields thoroughly before stating something is absent.\n"
+        "4. If a module or optional input has genuinely not been run (e.g., M9 expression matrix not uploaded or pan-genome not run), clearly state that and tell the user which module/step to run.\n"
+        "5. Output clean Markdown directly (do NOT wrap your reply in JSON). ONLY if the user explicitly asks to modify figure style/width/bootstrap, append one fenced block at the very end:\n"
+        "```plot_patch\n{\"palette_name\":\"nature\",\"canvas\":{\"preset\":\"double_column\",\"width_mm\":175},\"bootstrap_threshold\":70}\n```\n"
+        "(allowed keys: `palette_name` in ['okabe_ito','plant_fifty','nature'], `canvas` with preset 'single_column'|'double_column' and width_mm 85|175, `bootstrap_threshold` 0-100)."
     )
 
     context_payload = {
-        "project": {
-            "species_name": project.species_name,
-            "family_name": project.family_name,
-            "pfam_ids": project.pfam_ids,
-        },
+        "project_dossier": dossier,
         "grounded_context": context.model_dump(mode="json"),
         "retrieved_evidence": evidence,
     }
@@ -711,7 +1129,7 @@ async def answer_analysis_question(
         },
         {
             "role": "assistant",
-            "content": "Understood. I will answer strictly using the verified GeneKin analysis results above.",
+            "content": "Understood. I will answer strictly in clean Markdown using the verified GeneKin analysis results above.",
         },
     ]
     for msg in request.history[-6:]:
@@ -722,22 +1140,49 @@ async def answer_analysis_question(
     client = OpenAICompatibleClient(effective_provider)
     try:
         raw_reply = await client.chat_text(system_prompt, messages, expect_json=False)
-        answer_text = re.sub(r"<think>.*?</think>", "", raw_reply, flags=re.DOTALL).strip()
-        try:
-            parsed = _extract_json_object(answer_text)
-            if isinstance(parsed.get("answer"), str) and parsed["answer"].strip():
-                answer_text = parsed["answer"].strip()
-            if isinstance(parsed.get("plot_patch"), dict):
-                sanitized = _sanitize_plot_patch(parsed["plot_patch"])
-                if sanitized:
-                    base_patch = dict(tool_actions[0]["patch"]) if tool_actions else {}
-                    base_patch.update(sanitized)
-                    tool_actions = [
-                        {"tool": "update_plot_spec", "figure_id": "fig1_composite", "patch": base_patch}
-                    ]
-        except ValueError:
-            # 纯文本 Markdown 直接保留真实回答
-            pass
+        answer_text = _strip_thinking_tags(raw_reply)
+        if not answer_text:
+            # 偶发思考模型首次返回空 content 时自动重试一次
+            raw_reply = await client.chat_text(system_prompt, messages, expect_json=False)
+            answer_text = _strip_thinking_tags(raw_reply)
+
+        # 优先提取末尾可选的 ```plot_patch ... ``` 控图指令块并从展示正文剥离
+        patch_block = re.search(r"```plot_patch\s*(\{.*?\})\s*```", answer_text, flags=re.DOTALL)
+        if patch_block:
+            try:
+                raw_patch = json.loads(patch_block.group(1))
+                if isinstance(raw_patch, dict):
+                    sanitized = _sanitize_plot_patch(raw_patch)
+                    if sanitized:
+                        base_patch = dict(tool_actions[0]["patch"]) if tool_actions else {}
+                        base_patch.update(sanitized)
+                        tool_actions = [
+                            {"tool": "update_plot_spec", "figure_id": "fig1_composite", "patch": base_patch}
+                        ]
+            except json.JSONDecodeError:
+                pass
+            answer_text = (
+                answer_text[: patch_block.start()] + answer_text[patch_block.end() :]
+            ).strip()
+
+        # 兼容个别仍返回 {"answer": "..."} JSON 包装的模型回复
+        trimmed = answer_text.lstrip()
+        if trimmed.startswith("{") or trimmed.startswith("```json"):
+            try:
+                parsed = _extract_json_object(answer_text)
+                if isinstance(parsed.get("answer"), str) and parsed["answer"].strip():
+                    answer_text = parsed["answer"].strip()
+                if isinstance(parsed.get("plot_patch"), dict):
+                    sanitized = _sanitize_plot_patch(parsed["plot_patch"])
+                    if sanitized:
+                        base_patch = dict(tool_actions[0]["patch"]) if tool_actions else {}
+                        base_patch.update(sanitized)
+                        tool_actions = [
+                            {"tool": "update_plot_spec", "figure_id": "fig1_composite", "patch": base_patch}
+                        ]
+            except ValueError:
+                pass
+
         if not answer_text:
             raise ValueError("Empty content returned by live LLM")
 
@@ -752,7 +1197,14 @@ async def answer_analysis_question(
             tool_actions=tool_actions,
         )
     except Exception as exc:  # noqa: BLE001
-        fallback_ans = _local_grounded_answer(request.question, context, evidence, matched_genes, request.language)
+        fallback_ans = _local_grounded_answer(
+            request.question,
+            context,
+            evidence,
+            matched_genes,
+            request.language,
+            dossier=dossier,
+        )
         warn_msg = (
             f"Live LLM ({effective_provider.provider_name}/{effective_provider.model}) request failed ({str(exc)[:140]}); answered via local grounded engine."
             if request.language == "en"

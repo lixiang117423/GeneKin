@@ -5,6 +5,15 @@ All notable changes to **GeneKin** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-20
+
+### Added & Fixed
+- **Whole-Project Grounded AI Dossier, Reasoning-Model Resilience, Chat Markdown Tables & Manuscript Abstract AI Highlight (`ai/qa_engine.py`, `ai/client.py`, `api/app.py`, `AiCopilotPanel.tsx`, `manuscript/`)**:
+  - Upgraded `qa_engine.py` to feed the entire structured project dossier (zero raw sequences) into AI Q&A: project metadata & input checksums, cached live software/tool versions & license zones (`detect_all_tools`), per-step execution params/durations/artifacts/G1–G7 guardrails, M2 domain-quarantine audit, full compact cross-module member catalog (`member_catalog_rows`, `genes_by_chrom`, `genes_by_subfamily`, `genes_by_dup_mode`, `multi_domain_genes`), duplication-grouped `synteny_pairs_by_type` with merged `Ka/Ks`, per-motif promoter gene rankings (`top_genes_by_motif`), expression Tau extremes, pan-genome summaries, and `figure_specs`.
+  - Switched chat Q&A to direct Markdown output with optional fenced `plot_patch` extraction, fixed `content: null` stringification and unclosed `<think>` truncation in `client.py`, added automatic `expect_json=False` retry in `chat_json`, and guaranteed non-empty chat fallback (zero blank bubbles).
+  - Upgraded `AiCopilotPanel.tsx` with a full Markdown block renderer (headings, GFM tables, lists, blockquotes, code blocks, inline formatting) and empty-response defensive guard.
+  - Strengthened the *Horticulture Research* manuscript Abstract (197 words ≤ 200) and Keywords to highlight GeneKin's integrated, privacy-enforced grounded AI copilot, regenerated `GeneKin_HorticultureResearch.docx` (24-page LibreOffice PDF verified), and refreshed `CHECKSUMS.tsv`.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added

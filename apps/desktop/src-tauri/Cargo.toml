@@ -1,6 +1,6 @@
 [package]
 name = "genekin-desktop"
-version = "0.7.0"
+version = "0.7.1"
 description = "GeneKin local-first AI-driven gene family analysis workbench"
 authors = ["GeneKin Contributors"]
 license = "MIT"

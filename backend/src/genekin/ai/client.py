@@ -230,9 +230,19 @@ def assemble_grounded_context(
     )
 
 
+def _strip_thinking_tags(raw_text: str) -> str:
+    """剥离推理模型输出的 <think>...</think>（含被截断的未闭合 <think> 块）。"""
+    text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL)
+    # 若上游在思考块内被 max_tokens 截断导致缺少 </think>，去掉尾部残留思考前缀
+    if "<think>" in text:
+        before, _, _after = text.partition("<think>")
+        text = before
+    return text.strip()
+
+
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
     """容错解析模型返回的 JSON（自动剥离 <think> 推理块与 ```json 代码围栏）。"""
-    text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    text = _strip_thinking_tags(raw_text)
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, flags=re.DOTALL)
     if fence:
         text = fence.group(1).strip()
@@ -324,10 +334,15 @@ class OpenAICompatibleClient:
                 resp = await client.post(endpoint, headers=headers, json=body)
             resp.raise_for_status()
             data = resp.json()
-        content = data["choices"][0]["message"].get("content", "")
+        msg = data["choices"][0].get("message") or {}
+        content = msg.get("content")
+        if content is None:
+            return ""
         if isinstance(content, list):
             content = "".join(
-                part.get("text", "") for part in content if isinstance(part, dict)
+                str(part.get("text", ""))
+                for part in content
+                if isinstance(part, dict) and part.get("type", "text") == "text"
             )
         return str(content)
 
@@ -407,12 +422,14 @@ class OpenAICompatibleClient:
         return "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
 
     async def chat_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
-        raw = await self.chat_text(
-            system_prompt,
-            [{"role": "user", "content": user_prompt}],
-            expect_json=True,
-        )
-        return _extract_json_object(raw)
+        messages = [{"role": "user", "content": user_prompt}]
+        raw = await self.chat_text(system_prompt, messages, expect_json=True)
+        try:
+            return _extract_json_object(raw)
+        except ValueError:
+            # 部分思考型模型（如 deepseek-flash / reasoner）在强制 json_object 下可能偶发空输出或截断，自动降级重发一次
+            raw_retry = await self.chat_text(system_prompt, messages, expect_json=False)
+            return _extract_json_object(raw_retry)
 
 
 async def test_provider_connection(provider: AIProviderConfig) -> AITestConnectionResponse:

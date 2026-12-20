@@ -740,8 +740,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
         steps = store.get_step_runs(project_id)
+        plots = store.list_plot_specs(project_id)
         effective_provider = store.resolve_effective_provider(req.provider)
-        response = await answer_analysis_question(project, steps, req, effective_provider)
+        response = await answer_analysis_question(project, steps, req, effective_provider, plots=plots)
         for action in response.tool_actions:
             if action.get("tool") == "update_plot_spec" and isinstance(action.get("patch"), dict):
                 store.update_plot_spec_patch(

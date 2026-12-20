@@ -75,6 +75,239 @@ function renderRichInline(text: string): ReactNode[] {
   });
 }
 
+function splitTableRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return trimmed.split("|").map((cell) => cell.trim());
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|") || !trimmed.includes("-")) return false;
+  const cells = splitTableRow(trimmed);
+  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function renderMarkdownBlocks(rawText: string, lang: UiLang): ReactNode {
+  const clean = rawText.trim();
+  if (!clean) {
+    return (
+      <p className="italic" style={{ color: "var(--text-secondary)" }}>
+        {lang === "en"
+          ? "No text was returned by the model. Please retry or check AI settings."
+          : "模型未返回正文内容，请重试或在「设置」中检查模型配置。"}
+      </p>
+    );
+  }
+
+  const lines = clean.replace(/\r\n/g, "\n").split("\n");
+  const blocks: ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    // 代码围栏块
+    if (trimmed.startsWith("```")) {
+      const codeLines: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      blocks.push(
+        <pre
+          key={`code-${i}`}
+          className="overflow-x-auto rounded-lg p-2 font-mono text-[11px]"
+          style={{ backgroundColor: "var(--bg-subtle)" }}
+        >
+          <code>{codeLines.join("\n")}</code>
+        </pre>,
+      );
+      continue;
+    }
+
+    // 标题行 (# .. ####)
+    const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const cls =
+        level <= 2
+          ? "pt-1 text-xs font-semibold"
+          : "pt-0.5 text-[11px] font-semibold";
+      blocks.push(
+        <div key={`h-${i}`} className={cls} style={{ color: "var(--text-primary)" }}>
+          {renderRichInline(headingMatch[2])}
+        </div>,
+      );
+      i += 1;
+      continue;
+    }
+
+    // 水平分隔线
+    if (/^([-*_])\1{2,}$/.test(trimmed)) {
+      blocks.push(
+        <hr
+          key={`hr-${i}`}
+          className="my-1"
+          style={{ borderColor: "var(--border-hairline)" }}
+        />,
+      );
+      i += 1;
+      continue;
+    }
+
+    // GFM 表格（表头 + 分隔行 + 数据行）
+    if (
+      trimmed.includes("|") &&
+      i + 1 < lines.length &&
+      isTableSeparator(lines[i + 1])
+    ) {
+      const headers = splitTableRow(lines[i]);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().includes("|")) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      blocks.push(
+        <div
+          key={`tbl-${i}`}
+          className="overflow-x-auto rounded-lg"
+          style={{ border: "1px solid var(--border-hairline)" }}
+        >
+          <table className="w-full border-collapse text-[11px] tabular-nums">
+            <thead>
+              <tr style={{ backgroundColor: "var(--bg-subtle)" }}>
+                {headers.map((h, hIdx) => (
+                  <th
+                    key={hIdx}
+                    className="px-2 py-1 text-left font-semibold"
+                    style={{
+                      color: "var(--text-primary)",
+                      borderBottom: "1px solid var(--border-hairline)",
+                    }}
+                  >
+                    {renderRichInline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rIdx) => (
+                <tr
+                  key={rIdx}
+                  style={{
+                    borderBottom:
+                      rIdx < rows.length - 1
+                        ? "1px solid var(--border-hairline)"
+                        : undefined,
+                  }}
+                >
+                  {headers.map((_, cIdx) => (
+                    <td key={cIdx} className="px-2 py-1 align-top">
+                      {renderRichInline(row[cIdx] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+
+    // 无序列表
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*•]\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ul key={`ul-${i}`} className="list-disc space-y-1 pl-4">
+          {items.map((item, idx) => (
+            <li key={idx}>{renderRichInline(item)}</li>
+          ))}
+        </ul>,
+      );
+      continue;
+    }
+
+    // 有序列表
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} className="list-decimal space-y-1 pl-4">
+          {items.map((item, idx) => (
+            <li key={idx}>{renderRichInline(item)}</li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
+    // 引用块
+    if (trimmed.startsWith(">")) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <blockquote
+          key={`bq-${i}`}
+          className="border-l-2 pl-2.5 text-[11px]"
+          style={{
+            borderColor: "var(--accent)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          {renderRichInline(quoteLines.join(" "))}
+        </blockquote>,
+      );
+      continue;
+    }
+
+    // 普通段落（合并连续非特殊文本行）
+    const paraLines: string[] = [line];
+    i += 1;
+    while (i < lines.length) {
+      const nxt = lines[i].trim();
+      if (
+        !nxt ||
+        nxt.startsWith("```") ||
+        /^#{1,4}\s+/.test(nxt) ||
+        /^[-*•]\s+/.test(nxt) ||
+        /^\d+[.)]\s+/.test(nxt) ||
+        nxt.startsWith(">") ||
+        (nxt.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+      ) {
+        break;
+      }
+      paraLines.push(lines[i]);
+      i += 1;
+    }
+    blocks.push(
+      <p key={`p-${i}`} className="whitespace-pre-wrap">
+        {renderRichInline(paraLines.join("\n"))}
+      </p>,
+    );
+  }
+
+  return blocks;
+}
+
 export function AiCopilotPanel({
   lang,
   scope,
@@ -306,11 +539,7 @@ export function AiCopilotPanel({
                         )}
 
                         <div className="space-y-1.5 leading-relaxed">
-                          {turn.content.split(/\n{2,}/).map((para, pIdx) => (
-                            <p key={pIdx} className="whitespace-pre-wrap">
-                              {renderRichInline(para)}
-                            </p>
-                          ))}
+                          {renderMarkdownBlocks(turn.content, lang)}
                         </div>
 
                         {turn.citations && turn.citations.length > 0 && (

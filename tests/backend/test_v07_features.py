@@ -301,6 +301,63 @@ def test_grounded_qa_chat_answers_real_results(
     assert d4["provider_used"] == "deepseek"
     assert "72" in d4["answer"]
 
+    # 5. 验证空内容 / null content 永不返回空白气泡（自动回退本地零幻觉引擎）+ 全项目档案（版本/参数/护栏/染色体明细）
+    async def fake_empty_post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
+        req = httpx.Request("POST", url)
+        # 检查发往大模型的载荷中包含全量项目档案（软件版本、参数、染色体成员列表、启动子元件排行）
+        sent_body = kwargs.get("json", {})
+        sent_text = json.dumps(sent_body, ensure_ascii=False)
+        assert "project_dossier" in sent_text
+        assert "software_environment" in sent_text
+        assert "pipeline_steps_audit" in sent_text
+        assert "genes_by_chrom" in sent_text
+        assert "member_catalog_rows" in sent_text
+        return httpx.Response(
+            200,
+            request=req,
+            json={"choices": [{"message": {"content": None, "reasoning_content": "thinking..."}}]},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_empty_post)
+    q5 = client.post(
+        f"/projects/{project_id}/ai/chat",
+        json={"question": "每条染色体上分别有多少个这个家族的基因啊？用了什么软件版本？", "scope": "global", "language": "zh"},
+    )
+    assert q5.status_code == 200
+    d5 = q5.json()
+    assert d5["mode"] == "local_grounded_qa"
+    assert d5["warning"]
+    assert len(d5["answer"].strip()) > 30
+    assert "Chr1" in d5["answer"] and "Chr5" in d5["answer"]
+    assert "GeneKin" in d5["answer"]
+
+    # 6. 验证纯 Markdown + ```plot_patch``` 围栏提取与正文剥离
+    async def fake_md_patch_post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
+        req = httpx.Request("POST", url)
+        md_reply = (
+            "## 染色体分布\n\n| 染色体 | 基因数 |\n|---|---|\n| Chr1 | 16 |\n\n"
+            "```plot_patch\n{\"palette_name\":\"plant_fifty\",\"bootstrap_threshold\":80}\n```"
+        )
+        return httpx.Response(
+            200,
+            request=req,
+            json={"choices": [{"message": {"content": md_reply}}]},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_md_patch_post)
+    q6 = client.post(
+        f"/projects/{project_id}/ai/chat",
+        json={"question": "展示各染色体基因数并切换植物配色", "scope": "global", "language": "zh"},
+    )
+    assert q6.status_code == 200
+    d6 = q6.json()
+    assert d6["mode"] == "live_llm"
+    assert "plot_patch" not in d6["answer"]
+    assert "| Chr1 | 16 |" in d6["answer"]
+    assert d6["tool_actions"]
+    assert d6["tool_actions"][0]["patch"]["palette_name"] == "plant_fifty"
+    assert d6["tool_actions"][0]["patch"]["bootstrap_threshold"] == 80.0
+
     # 清理 mock key
     client.put("/settings/ai", json={"providers": {"deepseek": {"clear_api_key": True}}})
 
