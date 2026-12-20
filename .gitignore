@@ -1,0 +1,56 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Python & Pixi & Virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pixi/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node & Frontend & Tauri
+node_modules/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+*.log
+npm-debug.log*
+
+# Bioinformatics Large Data, Local DBs & Runtime Caches
+data/raw/
+databases/
+*.fa.fai
+*.fasta.fai
+*.fna
+*.fastq
+*.fastq.gz
+*.bam
+*.bai
+*.vcf
+*.vcf.gz
+*.hmm.h3*
+*.pin
+*.phr
+*.psq
+*.dmnd
+*.sqlite
+*.db
+.genekin_cache/
+tmp/
+
+# Secrets & Local Env
+.env
+.env.local
+*.key
+*.pem
+secrets/

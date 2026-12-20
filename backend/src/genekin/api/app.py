@@ -1,0 +1,241 @@
+"""GeneKin FastAPI 主应用（REST + WebSocket，桌面单机与远程 Linux 同构）。"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from genekin import __version__
+from genekin.ai.client import assemble_grounded_context, interpret_with_ai
+from genekin.config import Settings, get_settings
+from genekin.contracts.ai import AIInterpretRequest, AIInterpretResponse
+from genekin.contracts.pipeline import DAGRunStatus, PipelineEvent, StepId
+from genekin.contracts.plot import PlotSpec, build_default_plot_specs
+from genekin.contracts.workspace import (
+    FileChecksum,
+    InputAsset,
+    ProjectCreateRequest,
+    ProjectMetadata,
+    ProjectSummary,
+)
+from genekin.engine.dag_runner import DAGRunner, STEP_SPECS, compute_file_hashes
+from genekin.engine.tool_detector import ToolInfo, detect_all_tools
+from genekin.storage.sqlite_store import SQLiteStore
+
+
+class RunPipelineRequest(BaseModel):
+    """触发全流程或单步重跑请求。"""
+
+    steps: list[StepId] | None = None
+    force: bool = False
+
+
+class PlotSpecPatchRequest(BaseModel):
+    """交互式修图或自然语言控图增量更新。"""
+
+    patch: dict[str, Any] = Field(default_factory=dict)
+
+
+class ConnectionHub:
+    """按 project_id 管理 WebSocket 订阅连接的事件广播中心。"""
+
+    def __init__(self) -> None:
+        self._sockets: dict[str, set[WebSocket]] = defaultdict(set)
+
+    async def connect(self, project_id: str, ws: WebSocket) -> None:
+        await ws.accept()
+        self._sockets[project_id].add(ws)
+
+    def disconnect(self, project_id: str, ws: WebSocket) -> None:
+        self._sockets[project_id].discard(ws)
+
+    async def broadcast(self, event: PipelineEvent) -> None:
+        dead: list[WebSocket] = []
+        payload = event.model_dump_json()
+        for ws in list(self._sockets.get(event.project_id, ())):
+            try:
+                await ws.send_text(payload)
+            except Exception:  # noqa: BLE001
+                dead.append(ws)
+        for ws in dead:
+            self._sockets[event.project_id].discard(ws)
+
+
+def _locate_demo_assets() -> list[InputAsset]:
+    """定位仓库内置的拟南芥 TAIR10 WRKY 公开示范集。"""
+    repo_root = Path(__file__).resolve().parents[4]
+    demo_dir = repo_root / "examples" / "atwrky_tair10"
+    assets: list[InputAsset] = []
+    mappings = (
+        ("protein_fasta", demo_dir / "AtWRKY_TAIR10_proteins.faa"),
+        ("gff3", demo_dir / "AtWRKY_TAIR10_genes.gff3"),
+        ("hmm_profile", demo_dir / "PF03106_WRKY.hmm"),
+    )
+    for role, file_path in mappings:
+        if file_path.is_file():
+            hashes = compute_file_hashes(file_path)
+            assets.append(
+                InputAsset(
+                    role=role,
+                    path=str(file_path),
+                    checksum=FileChecksum(**hashes),
+                )
+            )
+    return assets
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """工厂函数构建 FastAPI 实例，便于测试隔离注入临时 data_dir。"""
+    cfg = settings or get_settings()
+    cfg.ensure_dirs()
+    store = SQLiteStore(cfg.db_path)
+    runner = DAGRunner(store)
+    hub = ConnectionHub()
+
+    app = FastAPI(
+        title="GeneKin Local-First Bioinformatics API",
+        version=__version__,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cfg.cors_origins),
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.state.settings = cfg
+    app.state.store = store
+    app.state.runner = runner
+    app.state.hub = hub
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "service": "genekin-backend",
+            "version": __version__,
+            "data_dir": str(cfg.data_dir),
+        }
+
+    @app.get("/system/tools", response_model=list[ToolInfo])
+    async def list_tools() -> list[ToolInfo]:
+        return await asyncio.to_thread(detect_all_tools)
+
+    @app.get("/pipeline/specs")
+    async def get_pipeline_specs() -> list[dict[str, Any]]:
+        return [spec.model_dump() for spec in STEP_SPECS]
+
+    @app.get("/projects", response_model=list[ProjectSummary])
+    async def list_projects() -> list[ProjectSummary]:
+        return store.list_projects()
+
+    @app.post("/projects", response_model=ProjectMetadata)
+    async def create_project(req: ProjectCreateRequest) -> ProjectMetadata:
+        project_id = f"proj_{uuid.uuid4().hex[:10]}"
+        workspace_dir = cfg.projects_root / project_id
+        for sub in ("inputs", "cache", "plots", "ai", "exports"):
+            (workspace_dir / sub).mkdir(parents=True, exist_ok=True)
+
+        assets = list(req.assets)
+        pfam_ids = list(req.pfam_ids)
+        if req.use_demo_dataset:
+            assets = _locate_demo_assets()
+            if not pfam_ids:
+                pfam_ids = ["PF03106"]
+
+        project = ProjectMetadata(
+            project_id=project_id,
+            name=req.name,
+            species_name=req.species_name,
+            family_name=req.family_name,
+            pfam_ids=pfam_ids,
+            mode=req.mode,
+            workspace_dir=str(workspace_dir),
+            assets=assets,
+        )
+        store.save_project(project)
+        for spec in build_default_plot_specs(project.family_name):
+            store.save_plot_spec(project_id, spec)
+        (workspace_dir / "project.json").write_text(
+            project.model_dump_json(indent=2),
+            encoding="utf-8",
+        )
+        return project
+
+    @app.get("/projects/{project_id}", response_model=ProjectMetadata)
+    async def get_project(project_id: str) -> ProjectMetadata:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        return project
+
+    @app.get("/projects/{project_id}/dag", response_model=DAGRunStatus)
+    async def get_project_dag(project_id: str) -> DAGRunStatus:
+        if store.get_project(project_id) is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        return runner.get_dag_status(project_id)
+
+    @app.post("/projects/{project_id}/run", response_model=DAGRunStatus)
+    async def run_project_pipeline(project_id: str, req: RunPipelineRequest) -> DAGRunStatus:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        return await runner.run_pipeline(
+            project=project,
+            target_steps=req.steps,
+            force=req.force,
+            publish=hub.broadcast,
+        )
+
+    @app.get("/projects/{project_id}/plots", response_model=list[PlotSpec])
+    async def list_project_plots(project_id: str) -> list[PlotSpec]:
+        if store.get_project(project_id) is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        return store.list_plot_specs(project_id)
+
+    @app.patch("/projects/{project_id}/plots/{figure_id}", response_model=PlotSpec)
+    async def patch_plot_spec(
+        project_id: str,
+        figure_id: str,
+        req: PlotSpecPatchRequest,
+    ) -> PlotSpec:
+        updated = store.update_plot_spec_patch(project_id, figure_id, req.patch)
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
+        return updated
+
+    @app.post("/projects/{project_id}/ai/interpret", response_model=AIInterpretResponse)
+    async def ai_interpret(project_id: str, req: AIInterpretRequest) -> AIInterpretResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        policy = req.provider.privacy_policy if req.provider else None
+        context = (
+            assemble_grounded_context(project, steps, scope=req.scope, privacy_policy=policy)
+            if policy
+            else assemble_grounded_context(project, steps, scope=req.scope)
+        )
+        return await interpret_with_ai(context, req)
+
+    @app.websocket("/ws/projects/{project_id}")
+    async def project_ws(ws: WebSocket, project_id: str) -> None:
+        await hub.connect(project_id, ws)
+        try:
+            while True:
+                await ws.receive_text()
+        except WebSocketDisconnect:
+            hub.disconnect(project_id, ws)
+
+    return app
+
+
+app = create_app()

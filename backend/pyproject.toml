@@ -1,0 +1,30 @@
+[project]
+name = "genekin-backend"
+version = "0.1.0"
+description = "GeneKin local-first AI-driven gene family analysis backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "biopython>=1.84,<2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/genekin"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["../tests/backend"]
+asyncio_mode = "auto"
