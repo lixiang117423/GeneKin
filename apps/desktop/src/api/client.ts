@@ -3,6 +3,7 @@
 import type {
   AIInterpretResponse,
   AIProviderConfig,
+  CompositePlotData,
   DAGRunStatus,
   PipelineEvent,
   PlotSpec,
@@ -97,6 +98,25 @@ export class GeneKinApiClient {
       method: "PATCH",
       body: JSON.stringify({ patch }),
     });
+  }
+
+  getPlotData(projectId: string, figureId: string): Promise<CompositePlotData> {
+    return this.request(`/projects/${projectId}/plots/${figureId}/data`);
+  }
+
+  async downloadPlotExport(
+    projectId: string,
+    figureId: string,
+    fmt: "pdf" | "svg" | "png"
+  ): Promise<Blob> {
+    const resp = await fetch(
+      `${this.baseUrl}/projects/${projectId}/plots/${figureId}/export?fmt=${fmt}`,
+      { method: "POST" }
+    );
+    if (!resp.ok) {
+      throw new Error(`Export failed: HTTP ${resp.status}`);
+    }
+    return await resp.blob();
   }
 
   interpretAI(

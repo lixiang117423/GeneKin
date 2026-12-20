@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import uuid
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from genekin import __version__
@@ -27,6 +29,7 @@ from genekin.contracts.workspace import (
 )
 from genekin.engine.dag_runner import DAGRunner, STEP_SPECS, compute_file_hashes
 from genekin.engine.tool_detector import ToolInfo, detect_all_tools
+from genekin.plotting.composite_renderer import render_composite_figure
 from genekin.storage.sqlite_store import SQLiteStore
 
 
@@ -212,6 +215,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
         return updated
 
+    @app.get("/projects/{project_id}/plots/{figure_id}/data")
+    async def get_plot_data(project_id: str, figure_id: str) -> dict[str, Any]:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        if figure_id != "fig1_composite":
+            return {"figure_id": figure_id, "ready": False}
+        data_file = Path(project.workspace_dir) / "cache" / "M5_structure" / "composite_data.json"
+        if not data_file.is_file():
+            return {"figure_id": figure_id, "ready": False}
+        payload = json.loads(data_file.read_text(encoding="utf-8"))
+        payload["ready"] = True
+        return payload
+
+    @app.post("/projects/{project_id}/plots/{figure_id}/export")
+    async def export_plot(
+        project_id: str,
+        figure_id: str,
+        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png)$"),
+    ) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        spec = store.get_plot_spec(project_id, figure_id)
+        if spec is None:
+            raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
+        data_file = Path(project.workspace_dir) / "cache" / "M5_structure" / "composite_data.json"
+        if not data_file.is_file():
+            raise HTTPException(status_code=409, detail="M5 composite_data.json not ready; run pipeline first.")
+        composite_data = json.loads(data_file.read_text(encoding="utf-8"))
+        out_path = Path(project.workspace_dir) / "plots" / f"{figure_id}.{fmt}"
+        await asyncio.to_thread(render_composite_figure, composite_data, spec, out_path, fmt)
+        media_map = {
+            "pdf": "application/pdf",
+            "svg": "image/svg+xml",
+            "png": "image/png",
+        }
+        return FileResponse(
+            path=str(out_path),
+            media_type=media_map[fmt],
+            filename=f"{project.family_name}_{figure_id}.{fmt}",
+        )
+
     @app.post("/projects/{project_id}/ai/interpret", response_model=AIInterpretResponse)
     async def ai_interpret(project_id: str, req: AIInterpretRequest) -> AIInterpretResponse:
         project = store.get_project(project_id)
@@ -224,7 +270,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if policy
             else assemble_grounded_context(project, steps, scope=req.scope)
         )
-        return await interpret_with_ai(context, req)
+        response = await interpret_with_ai(context, req)
+        for action in response.tool_actions:
+            if action.get("tool") == "update_plot_spec" and isinstance(action.get("patch"), dict):
+                store.update_plot_spec_patch(
+                    project_id,
+                    str(action.get("figure_id", "fig1_composite")),
+                    action["patch"],
+                )
+        return response
 
     @app.websocket("/ws/projects/{project_id}")
     async def project_ws(ws: WebSocket, project_id: str) -> None:

@@ -59,7 +59,15 @@ def assemble_grounded_context(
         clean_summary = {
             k: v
             for k, v in record.summary.items()
-            if k not in ("table_preview", "cleaned_fasta")
+            if k
+            not in (
+                "table_preview",
+                "cleaned_fasta",
+                "id_map_path",
+                "confirmed_faa",
+                "rooted_newick_path",
+                "composite_data_path",
+            )
         }
         facts[step_id.value] = clean_summary
 
@@ -76,12 +84,21 @@ def assemble_grounded_context(
                     value=record.summary["canonical_sequences"],
                 )
             )
+        if step_id == StepId.M2_IDENTIFY and "confirmed_count" in record.summary:
             citations.append(
                 EvidenceCitation(
-                    ref_id="M1.internal_stop_flagged",
-                    step_id="M1",
-                    label="分流含内部终止密码子序列数",
-                    value=record.summary.get("internal_stop_flagged", 0),
+                    ref_id="M2.confirmed_count",
+                    step_id="M2",
+                    label="结构域确权成员数",
+                    value=record.summary["confirmed_count"],
+                )
+            )
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M2.multi_domain_count",
+                    step_id="M2",
+                    label="双/多结构域成员数",
+                    value=record.summary.get("multi_domain_count", 0),
                 )
             )
         if step_id == StepId.M3_PROPERTIES and record.summary.get("protein_count"):
@@ -101,12 +118,22 @@ def assemble_grounded_context(
                     value=record.summary["pi_mean"],
                 )
             )
+        if step_id == StepId.M4_PHYLOGENY and "tree_engine" in record.summary:
             citations.append(
                 EvidenceCitation(
-                    ref_id="M3.unstable_ratio_pct",
-                    step_id="M3",
-                    label="不稳定蛋白占比 (II > 40)",
-                    value=f"{record.summary['unstable_ratio_pct']}%",
+                    ref_id="M4.high_support_nodes_pct",
+                    step_id="M4",
+                    label="高支持率节点占比 (>=70)",
+                    value=f"{record.summary.get('high_support_nodes_pct', 0)}%",
+                )
+            )
+        if step_id == StepId.M5_STRUCTURE and "matched_gene_structures" in record.summary:
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M5.exon_range",
+                    step_id="M5",
+                    label="外显子数区间",
+                    value=f"{record.summary.get('min_exons', 0)}–{record.summary.get('max_exons', 0)}",
                 )
             )
 
@@ -220,14 +247,106 @@ def _offline_deterministic_interpret(
     )
 
 
+_PALETTE_MAP: dict[str, dict[str, str]] = {
+    "okabe_ito": {
+        "Group I": "#0072B2",
+        "Group II": "#E69F00",
+        "Group III": "#009E73",
+        "Group IV": "#CC79A7",
+        "Control": "#999999",
+    },
+    "plant_fifty": {
+        "Group I": "#0B3D2E",
+        "Group II": "#1E8E63",
+        "Group III": "#3FA97E",
+        "Group IV": "#6B3E1E",
+        "Control": "#999999",
+    },
+    "nature": {
+        "Group I": "#780018",
+        "Group II": "#CC0044",
+        "Group III": "#14664B",
+        "Group IV": "#4A2C17",
+        "Control": "#999999",
+    },
+}
+
+
+def _sanitize_plot_patch(raw_patch: dict[str, Any]) -> dict[str, Any]:
+    """按白名单清洗 LLM 返回的 plot_patch，防止类型漂移破坏 PlotSpec 契约。"""
+    clean: dict[str, Any] = {}
+    pal = raw_patch.get("palette_name")
+    if isinstance(pal, str) and pal in _PALETTE_MAP:
+        clean["palette_name"] = pal
+        clean["group_colors"] = dict(_PALETTE_MAP[pal])
+
+    gc = raw_patch.get("group_colors")
+    if isinstance(gc, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in gc.items()):
+        clean["group_colors"] = gc
+
+    canvas = raw_patch.get("canvas")
+    if isinstance(canvas, dict):
+        c_clean: dict[str, Any] = {}
+        if canvas.get("preset") in ("single_column", "double_column", "custom"):
+            c_clean["preset"] = canvas["preset"]
+        if isinstance(canvas.get("width_mm"), (int, float)) and 20 < float(canvas["width_mm"]) <= 500:
+            c_clean["width_mm"] = float(canvas["width_mm"])
+        if isinstance(canvas.get("height_mm"), (int, float)) and 20 < float(canvas["height_mm"]) <= 500:
+            c_clean["height_mm"] = float(canvas["height_mm"])
+        if c_clean:
+            clean["canvas"] = c_clean
+
+    boot = raw_patch.get("bootstrap_threshold")
+    if isinstance(boot, (int, float)) and 0 <= float(boot) <= 100:
+        clean["bootstrap_threshold"] = float(boot)
+
+    return clean
+
+
+def _infer_plot_actions(question: str) -> list[dict[str, Any]]:
+    """解析用户的自然语言控图意图，产出确定性 PlotSpec Patch 指令。"""
+    q = question.lower().strip()
+    if not q:
+        return []
+    patch: dict[str, Any] = {}
+    if any(k in q for k in ("nature", "深红", "红绿")):
+        patch["palette_name"] = "nature"
+        patch["group_colors"] = dict(_PALETTE_MAP["nature"])
+    elif any(k in q for k in ("plant", "植物", "森林绿", "深绿")):
+        patch["palette_name"] = "plant_fifty"
+        patch["group_colors"] = dict(_PALETTE_MAP["plant_fifty"])
+    elif any(k in q for k in ("okabe", "色盲")):
+        patch["palette_name"] = "okabe_ito"
+        patch["group_colors"] = dict(_PALETTE_MAP["okabe_ito"])
+
+    if "单栏" in q or "85" in q:
+        patch["canvas"] = {"preset": "single_column", "width_mm": 85.0}
+    elif "双栏" in q or "175" in q:
+        patch["canvas"] = {"preset": "double_column", "width_mm": 175.0}
+
+    m_boot = re.search(r"(?:bootstrap|自展|支持率)[^\d]{0,6}(\d{2,3})", q)
+    if m_boot:
+        val = max(0.0, min(100.0, float(m_boot.group(1))))
+        patch["bootstrap_threshold"] = val
+
+    if not patch:
+        return []
+    return [{"tool": "update_plot_spec", "figure_id": "fig1_composite", "patch": patch}]
+
+
 async def interpret_with_ai(
     context: AIGroundedContext,
     request: AIInterpretRequest,
 ) -> AIInterpretResponse:
-    """优先调用配置的 OpenAI-Compatible 模型，未填 Key 时自动回退本地零幻觉解读。"""
+    """优先调用配置的 OpenAI-Compatible 模型，未填 Key 时自动回退本地零幻觉解读，并支持自然语言控图。"""
+    tool_actions = _infer_plot_actions(request.question)
     provider = request.provider
     if provider is None or (not provider.api_key and "localhost" not in provider.base_url and "127.0.0.1" not in provider.base_url):
-        return _offline_deterministic_interpret(context, request.language)
+        resp = _offline_deterministic_interpret(context, request.language)
+        resp.tool_actions = tool_actions
+        if tool_actions:
+            resp.summary = f"已执行自然语言控图指令并同步更新画布。{resp.summary}"
+        return resp
 
     system_prompt = (
         "You are GeneKin's grounded bioinformatics research assistant. "
@@ -235,7 +354,11 @@ async def interpret_with_ai(
         "(2) Never invent statistics, p-values, or literature references; "
         "(3) Clearly distinguish computational predictions from experimental proof; "
         "(4) Return valid JSON with keys: summary (string), key_findings (list[string]), "
-        "candidate_genes (list[{gene_id, reason}]), limitations (list[string])."
+        "candidate_genes (list[{gene_id, reason}]), limitations (list[string]), "
+        "plot_patch (optional object ONLY if user asked to adjust plot; allowed keys: "
+        "palette_name in ['okabe_ito','plant_fifty','nature'], "
+        "canvas as {preset:'single_column'|'double_column', width_mm:85|175}, "
+        "bootstrap_threshold as number 0-100)."
     )
     user_payload = {
         "language": request.language,
@@ -245,6 +368,18 @@ async def interpret_with_ai(
     }
     client = OpenAICompatibleClient(provider)
     parsed = await client.chat_json(system_prompt, json.dumps(user_payload, ensure_ascii=False))
+    if isinstance(parsed.get("plot_patch"), dict):
+        sanitized = _sanitize_plot_patch(parsed["plot_patch"])
+        if sanitized:
+            base_patch = dict(tool_actions[0]["patch"]) if tool_actions else {}
+            base_patch.update(sanitized)
+            tool_actions = [
+                {
+                    "tool": "update_plot_spec",
+                    "figure_id": "fig1_composite",
+                    "patch": base_patch,
+                }
+            ]
     return AIInterpretResponse(
         scope=context.scope,
         mode="live_llm",
@@ -253,4 +388,5 @@ async def interpret_with_ai(
         candidate_genes=list(parsed.get("candidate_genes", [])),
         limitations=[str(x) for x in parsed.get("limitations", [])],
         citations=context.citations,
+        tool_actions=tool_actions,
     )

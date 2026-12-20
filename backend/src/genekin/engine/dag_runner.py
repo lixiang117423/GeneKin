@@ -26,6 +26,9 @@ from genekin.contracts.pipeline import (
     StepStatus,
 )
 from genekin.contracts.workspace import ProjectMetadata
+from genekin.modules.m2_identify import run_m2_identify
+from genekin.modules.m4_phylogeny import run_m4_phylogeny
+from genekin.modules.m5_structure import run_m5_structure
 from genekin.storage.sqlite_store import SQLiteStore
 
 EventPublisher = Callable[[PipelineEvent], Awaitable[None]]
@@ -219,10 +222,16 @@ def _run_m1_clean(project: ProjectMetadata, out_dir: Path) -> tuple[dict[str, An
 
 
 def _run_m3_properties(project: ProjectMetadata, out_dir: Path) -> tuple[dict[str, Any], list[GuardrailReport], list[str]]:
-    """M3 真实基础引擎：Biopython ProtParam 本地计算全家族理化性质表。"""
+    """M3 真实基础引擎：Biopython ProtParam 本地计算全家族理化性质表（优先读取 M2 重命名确权集）。"""
     out_dir.mkdir(parents=True, exist_ok=True)
-    m1_cleaned = Path(project.workspace_dir) / "cache" / "M1_clean" / "canonical_proteins.faa"
-    pep_path = m1_cleaned if m1_cleaned.is_file() else _find_asset(project, ("protein_fasta", "seed_protein"))
+    ws = Path(project.workspace_dir)
+    m2_confirmed = ws / "cache" / "M2_identify" / "confirmed_family.faa"
+    m1_cleaned = ws / "cache" / "M1_clean" / "canonical_proteins.faa"
+    pep_path = (
+        m2_confirmed
+        if m2_confirmed.is_file()
+        else (m1_cleaned if m1_cleaned.is_file() else _find_asset(project, ("protein_fasta", "seed_protein")))
+    )
     if pep_path is None:
         return {"protein_count": 0}, [], []
 
@@ -435,33 +444,25 @@ class DAGRunner:
         cache_root = Path(project.workspace_dir) / "cache"
         if step_id == StepId.M1_CLEAN:
             return _run_m1_clean(project, cache_root / "M1_clean")
+        if step_id == StepId.M2_IDENTIFY:
+            return run_m2_identify(project, cache_root / "M2_identify")
         if step_id == StepId.M3_PROPERTIES:
             return _run_m3_properties(project, cache_root / "M3_properties")
+        if step_id == StepId.M4_PHYLOGENY:
+            return run_m4_phylogeny(project, cache_root / "M4_phylogeny")
+        if step_id == StepId.M5_STRUCTURE:
+            return run_m5_structure(project, cache_root / "M5_structure")
 
-        # Milestone 0 契约骨架：其余模块写标准契约元数据并保留真实算法插槽（Milestone 1 逐项接实）
+        # M6-M9 契约就绪（将在 Milestone 1B 接实共线性、Ka/Ks、启动子与表达四分类）
         step_dir = cache_root / f"{step_id.value}_stage"
         step_dir.mkdir(parents=True, exist_ok=True)
         spec = STEP_SPEC_MAP[step_id]
         summary: dict[str, Any] = {
-            "implementation_stage": "milestone_0_contract_ready",
+            "implementation_stage": "milestone_1b_planned",
             "step_title": spec.title,
             "family_name": project.family_name,
             "pfam_ids": project.pfam_ids,
         }
-        guardrails: list[GuardrailReport] = []
-        if step_id == StepId.M2_IDENTIFY:
-            m1_rec = self.store.get_step_runs(project.project_id)[StepId.M1_CLEAN]
-            n_seq = int(m1_rec.summary.get("canonical_sequences", 0))
-            summary["candidate_sequences"] = n_seq
-            guardrails.append(
-                GuardrailReport(
-                    guardrail_id="G2",
-                    title="结构域边界双重确权（契约就绪）",
-                    level=GuardrailLevel.PASS,
-                    summary=f"已接收 M1 的 {n_seq} 条规范蛋白；Milestone 1 将接入 pyhmmer (--cut_ga) + CDD Specific hit 确权。",
-                    metrics={"canonical_input": n_seq},
-                )
-            )
         meta_file = step_dir / "step_summary.json"
         meta_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-        return summary, guardrails, [str(meta_file)]
+        return summary, [], [str(meta_file)]

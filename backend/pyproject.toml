@@ -1,6 +1,6 @@
 [project]
 name = "genekin-backend"
-version = "0.1.0"
+version = "0.2.0"
 description = "GeneKin local-first AI-driven gene family analysis backend"
 requires-python = ">=3.11"
 dependencies = [
@@ -9,6 +9,8 @@ dependencies = [
     "pydantic>=2.9.0,<3.0.0",
     "httpx>=0.27.0,<1.0.0",
     "biopython>=1.84,<2.0",
+    "pyhmmer>=0.10.15,<1.0.0",
+    "matplotlib>=3.9.0,<4.0.0",
 ]
 
 [dependency-groups]

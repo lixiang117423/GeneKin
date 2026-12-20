@@ -122,6 +122,45 @@ export interface AIProviderConfig {
   privacy_policy: "strict_summary" | "standard_metadata";
 }
 
+export interface CompositeDomainHit {
+  hmm_name: string;
+  hmm_acc: string;
+  env_from: number;
+  env_to: number;
+  score: number;
+  coverage: number;
+}
+
+export interface CompositeGeneRow {
+  row_index: number;
+  renamed_id: string;
+  raw_gene_id: string;
+  chrom: string;
+  group: string;
+  protein_length: number;
+  domains: CompositeDomainHit[];
+  gene_length: number;
+  strand: string;
+  exon_count: number;
+  cds: Array<{ start: number; end: number }>;
+  utr: Array<{ start: number; end: number }>;
+}
+
+export interface CompositePlotData {
+  ready: boolean;
+  species_name?: string;
+  family_name?: string;
+  row_count?: number;
+  max_protein_length?: number;
+  max_gene_length?: number;
+  tree_layout?: {
+    leaf_count: number;
+    edges: Array<{ x1: number; y1: number; x2: number; y2: number; group: string }>;
+    internal_nodes: Array<{ x: number; y: number; support: number; group: string }>;
+  };
+  rows?: CompositeGeneRow[];
+}
+
 export interface AIInterpretResponse {
   scope: string;
   mode: "live_llm" | "offline_deterministic_fallback";
@@ -130,6 +169,7 @@ export interface AIInterpretResponse {
   candidate_genes: Array<{ gene_id: string; reason: string }>;
   limitations: string[];
   citations: EvidenceCitation[];
+  tool_actions?: Array<Record<string, unknown>>;
 }
 
 export interface PipelineEvent {

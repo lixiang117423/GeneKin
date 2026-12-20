@@ -15,9 +15,11 @@ import {
   Wrench,
 } from "lucide-react";
 import { GeneKinApiClient } from "./api/client";
+import { CompositeFigureCanvas } from "./components/CompositeFigureCanvas";
 import type {
   AIInterpretResponse,
   AIProviderConfig,
+  CompositePlotData,
   DAGRunStatus,
   PipelineEvent,
   PlotSpec,
@@ -33,18 +35,21 @@ const PALETTES: Record<string, Record<string, string>> = {
     "Group I": "#0072B2",
     "Group II": "#E69F00",
     "Group III": "#009E73",
+    "Group IV": "#CC79A7",
     Control: "#999999",
   },
   plant_fifty: {
     "Group I": "#0B3D2E",
     "Group II": "#1E8E63",
     "Group III": "#3FA97E",
+    "Group IV": "#6B3E1E",
     Control: "#999999",
   },
   nature: {
     "Group I": "#780018",
     "Group II": "#CC0044",
     "Group III": "#14664B",
+    "Group IV": "#4A2C17",
     Control: "#999999",
   },
 };
@@ -75,6 +80,7 @@ export default function App() {
   const [activeProject, setActiveProject] = useState<ProjectMetadata | null>(null);
   const [dag, setDag] = useState<DAGRunStatus | null>(null);
   const [plots, setPlots] = useState<PlotSpec[]>([]);
+  const [compositeData, setCompositeData] = useState<CompositePlotData | null>(null);
 
   const [selectedStep, setSelectedStep] = useState<StepId>("M1");
   const [centerTab, setCenterTab] = useState<"overview" | "canvas" | "table" | "tools">("overview");
@@ -121,14 +127,16 @@ export default function App() {
 
   const selectProject = useCallback(
     async (projectId: string) => {
-      const [meta, dagState, plotList] = await Promise.all([
+      const [meta, dagState, plotList, plotData] = await Promise.all([
         api.getProject(projectId),
         api.getDag(projectId),
         api.listPlots(projectId),
+        api.getPlotData(projectId, "fig1_composite"),
       ]);
       setActiveProject(meta);
       setDag(dagState);
       setPlots(plotList);
+      setCompositeData(plotData);
       setAiResult(null);
 
       if (wsRef.current) {
@@ -153,8 +161,12 @@ export default function App() {
     try {
       const result = await api.runPipeline(activeProject.project_id, undefined, force);
       setDag(result);
-      const updatedProjects = await api.listProjects();
+      const [updatedProjects, plotData] = await Promise.all([
+        api.listProjects(),
+        api.getPlotData(activeProject.project_id, "fig1_composite"),
+      ]);
       setProjects(updatedProjects);
+      setCompositeData(plotData);
       const aiResp = await api.interpretAI(activeProject.project_id, "global", "", provider);
       setAiResult(aiResp);
     } finally {
@@ -173,6 +185,10 @@ export default function App() {
         provider
       );
       setAiResult(resp);
+      if (resp.tool_actions && resp.tool_actions.length > 0) {
+        const refreshedPlots = await api.listPlots(activeProject.project_id);
+        setPlots(refreshedPlots);
+      }
     } finally {
       setAiLoading(false);
     }
@@ -196,6 +212,27 @@ export default function App() {
       canvas: { preset, width_mm },
     });
     setPlots((prev) => prev.map((p) => (p.figure_id === updated.figure_id ? updated : p)));
+  };
+
+  const handleBootstrapChange = async (threshold: number) => {
+    if (!activeProject || plots.length === 0) return;
+    const primary = plots[0];
+    const updated = await api.patchPlot(activeProject.project_id, primary.figure_id, {
+      bootstrap_threshold: threshold,
+    });
+    setPlots((prev) => prev.map((p) => (p.figure_id === updated.figure_id ? updated : p)));
+  };
+
+  const handleExportPlot = async (fmt: "pdf" | "svg" | "png") => {
+    if (!activeProject || plots.length === 0) return;
+    const primary = plots[0];
+    const blob = await api.downloadPlotExport(activeProject.project_id, primary.figure_id, fmt);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${activeProject.family_name}_${primary.figure_id}.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const activeStepRecord = dag?.steps.find((s) => s.step_id === selectedStep) ?? null;
@@ -557,75 +594,14 @@ export default function App() {
             )}
 
             {centerTab === "canvas" && primaryPlot && (
-              <div className="rounded-xl p-4 surface-card space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-semibold">{primaryPlot.title}</h2>
-                    <div className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                      {primaryPlot.canvas.width_mm} × {primaryPlot.canvas.height_mm} mm · {primaryPlot.canvas.dpi} DPI · {primaryPlot.typography.latin_font}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {(["okabe_ito", "plant_fifty", "nature"] as const).map((pal) => (
-                      <button
-                        key={pal}
-                        type="button"
-                        onClick={() => void handleSwitchPalette(pal)}
-                        className="rounded-md px-2 py-1 text-xs surface-card"
-                        style={{
-                          borderColor: primaryPlot.palette_name === pal ? "var(--accent)" : undefined,
-                          color: primaryPlot.palette_name === pal ? "var(--accent)" : undefined,
-                        }}
-                      >
-                        {pal}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => void handleSwitchWidthPreset("single_column")}
-                      className="rounded-md px-2 py-1 text-xs surface-card"
-                    >
-                      单栏 85mm
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleSwitchWidthPreset("double_column")}
-                      className="rounded-md px-2 py-1 text-xs surface-card"
-                    >
-                      双栏 175mm
-                    </button>
-                  </div>
-                </div>
-
-                {/* 声明式 PlotSpec 实时 SVG 预览画布 */}
-                <div className="overflow-x-auto rounded-lg bg-white p-4 text-slate-900">
-                  <svg viewBox="0 0 760 220" className="w-full max-w-3xl">
-                    <text x="12" y="22" fontSize="13" fontWeight="600" fontFamily="Arial">
-                      {primaryPlot.title} ({primaryPlot.canvas.width_mm} mm)
-                    </text>
-                    {Object.entries(primaryPlot.group_colors).map(([group, color], idx) => {
-                      const y = 48 + idx * 38;
-                      return (
-                        <g key={group}>
-                          <line x1="20" y1={y + 8} x2="110" y2={y + 8} stroke="#475569" strokeWidth="1.5" />
-                          <circle cx="110" cy={y + 8} r="4" fill={color} />
-                          <text x="122" y={y + 12} fontSize="11" fontFamily="Arial">
-                            {group}
-                          </text>
-                          <rect x="220" y={y} width="120" height="16" rx="3" fill={color} opacity="0.88" />
-                          <text x="228" y={y + 12} fontSize="10" fill="#ffffff" fontFamily="Arial">
-                            WRKY Domain (PF03106)
-                          </text>
-                          <line x1="380" y1={y + 8} x2="660" y2={y + 8} stroke="#94a3b8" strokeWidth="1.5" />
-                          <rect x="395" y={y + 2} width="55" height="12" fill={color} />
-                          <rect x="480" y={y + 2} width="78" height="12" fill={color} />
-                          <rect x="585" y={y + 2} width="45" height="12" fill={color} />
-                        </g>
-                      );
-                    })}
-                  </svg>
-                </div>
-              </div>
+              <CompositeFigureCanvas
+                spec={primaryPlot}
+                data={compositeData}
+                onSwitchPalette={(pal) => void handleSwitchPalette(pal)}
+                onSwitchWidth={(preset) => void handleSwitchWidthPreset(preset)}
+                onBootstrapChange={(v) => void handleBootstrapChange(v)}
+                onExport={handleExportPlot}
+              />
             )}
 
             {centerTab === "table" && (
