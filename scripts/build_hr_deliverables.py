@@ -86,48 +86,67 @@ def _audit_word_counts(md_text: str) -> dict[str, int]:
     return counts
 
 
-def _md_inline_to_ooxml_runs(text: str, *, base_size_half_pt: int = 21, bold_default: bool = False) -> str:
-    """将 Markdown 行内粗体(**...**)、斜体(*...*)、下标(~...~)、上标(^...^)、行内代码(`...`)转为规范 OOXML runs。"""
-    token_re = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|~[^~]+~|\^[^^]+\^)")
-    parts = token_re.split(text)
-    out: list[str] = []
-    for part in parts:
-        if not part:
-            continue
-        bold = bold_default
-        italic = False
-        vert = ""
-        font_latin = "Arial"
-        content = part
-        if part.startswith("**") and part.endswith("**"):
-            bold = True
-            content = part[2:-2]
-        elif part.startswith("*") and part.endswith("*"):
-            italic = True
-            font_latin = "Times New Roman"
-            content = part[1:-1]
-        elif part.startswith("`") and part.endswith("`"):
-            font_latin = "Consolas"
-            content = part[1:-1]
-        elif part.startswith("~") and part.endswith("~"):
-            vert = "subscript"
-            content = part[1:-1]
-        elif part.startswith("^") and part.endswith("^"):
-            vert = "superscript"
-            content = part[1:-1]
+def _latex_math_to_md_inline(expr: str) -> str:
+    """将行内 LaTeX 数学表达式转为通用 Unicode + 上下标标记（支持任意公式，不硬编码）。"""
+    s = expr.strip()
+    repl = [
+        (r"\cdot", "·"),
+        (r"\times", "×"),
+        (r"\pm", "±"),
+        (r"\leq", "≤"),
+        (r"\le", "≤"),
+        (r"\geq", "≥"),
+        (r"\ge", "≥"),
+        (r"\approx", "≈"),
+        (r"\alpha", "α"),
+        (r"\beta", "β"),
+        (r"\gamma", "γ"),
+        (r"\rho", "ρ"),
+        (r"\kappa", "κ"),
+        (r"\mu", "μ"),
+        (r"\sigma", "σ"),
+    ]
+    for old, new in repl:
+        s = s.replace(old, new)
+    # 单次合并替换 ^{...} 与 ^x，避免二次嵌套匹配
+    s = re.sub(
+        r"\^(?:\{([^{}]+)\}|([A-Za-z0-9αβγρκ]))",
+        lambda m: f"^{m.group(1) or m.group(2)}^",
+        s,
+    )
+    s = re.sub(
+        r"_(?:\{([^{}]+)\}|([A-Za-z0-9]))",
+        lambda m: f"~{m.group(1) or m.group(2)}~",
+        s,
+    )
+    s = s.replace("{", "").replace("}", "")
+    return s
 
-        # 去掉 LaTeX 数学定界符并转美观 Unicode
-        content = (
-            content.replace("$N(n) = 70.98 \\cdot n^{0.0068}$", "N(n) = 70.98 · n^0.0068")
-            .replace("$N = 70.98 \\cdot n^{0.0068}$", "N = 70.98 · n^0.0068")
-            .replace("$N(n) = \\kappa n^\\alpha$", "N(n) = κ · n^α")
-            .replace("$\\alpha = 0.0068$", "α = 0.0068")
-            .replace("$\\alpha$", "α")
-            .replace("$\\beta$", "β")
-            .replace("$\\gamma$", "γ")
-            .replace("$\\rho$", "ρ")
-            .replace("$\\kappa$", "κ")
-        )
+
+def _md_inline_to_ooxml_runs(text: str, *, base_size_half_pt: int = 21, bold_default: bool = False) -> str:
+    """递归将 Markdown 行内粗体(**...**)、斜体(*...*)、代码(`...`)、下标(~...~)、上标(^...^)与 $LaTeX$ 转为零残留 OOXML runs。"""
+    ESC_STAR = "\uE001"
+    s = text.replace(r"\*", ESC_STAR)
+    # 动态转换全部 $...$ 行内 LaTeX 公式
+    s = re.sub(r"\$([^$]+)\$", lambda m: _latex_math_to_md_inline(m.group(1)), s)
+
+    def _emit_run(
+        content: str,
+        *,
+        bold: bool,
+        italic: bool,
+        vert: str,
+        code: bool,
+    ) -> str:
+        if not content:
+            return ""
+        content = content.replace(ESC_STAR, "*")
+        if code:
+            font_latin = "Arial"
+        elif italic:
+            font_latin = "Times New Roman"
+        else:
+            font_latin = "Arial"
         rpr = [
             f'<w:rFonts w:ascii="{font_latin}" w:hAnsi="{font_latin}" w:eastAsia="思源黑体 VF"/>',
             f'<w:sz w:val="{base_size_half_pt}"/><w:szCs w:val="{base_size_half_pt}"/>',
@@ -138,8 +157,66 @@ def _md_inline_to_ooxml_runs(text: str, *, base_size_half_pt: int = 21, bold_def
             rpr.append("<w:i/>")
         if vert:
             rpr.append(f'<w:vertAlign w:val="{vert}"/>')
-        out.append(f'<w:r><w:rPr>{"".join(rpr)}</w:rPr><w:t xml:space="preserve">{escape(content)}</w:t></w:r>')
-    return "".join(out)
+        return f'<w:r><w:rPr>{"".join(rpr)}</w:rPr><w:t xml:space="preserve">{escape(content)}</w:t></w:r>'
+
+    bold_re = re.compile(r"\*\*((?:(?!\*\*).)+)\*\*")
+    code_re = re.compile(r"`([^`]+)`")
+    italic_re = re.compile(r"\*([^*]+)\*")
+    sub_sup_re = re.compile(r"(~[A-Za-z0-9,+-]{1,4}~|\^[A-Za-z0-9,*+\-.\uE001αβγρκ]{1,8}\^)")
+
+    def _render_sub_sup(seg: str, *, bold: bool, italic: bool, code: bool) -> str:
+        out: list[str] = []
+        pos = 0
+        for m in sub_sup_re.finditer(seg):
+            if m.start() > pos:
+                out.append(_emit_run(seg[pos:m.start()], bold=bold, italic=italic, vert="", code=code))
+            tok = m.group(0)
+            if tok.startswith("~"):
+                out.append(_emit_run(tok[1:-1], bold=bold, italic=italic, vert="subscript", code=code))
+            else:
+                out.append(_emit_run(tok[1:-1], bold=bold, italic=italic, vert="superscript", code=code))
+            pos = m.end()
+        if pos < len(seg):
+            out.append(_emit_run(seg[pos:], bold=bold, italic=italic, vert="", code=code))
+        return "".join(out)
+
+    def _render_italic(seg: str, *, bold: bool) -> str:
+        out: list[str] = []
+        pos = 0
+        for m in italic_re.finditer(seg):
+            if m.start() > pos:
+                out.append(_render_sub_sup(seg[pos:m.start()], bold=bold, italic=False, code=False))
+            out.append(_render_sub_sup(m.group(1), bold=bold, italic=True, code=False))
+            pos = m.end()
+        if pos < len(seg):
+            out.append(_render_sub_sup(seg[pos:], bold=bold, italic=False, code=False))
+        return "".join(out)
+
+    def _render_code(seg: str, *, bold: bool) -> str:
+        out: list[str] = []
+        pos = 0
+        for m in code_re.finditer(seg):
+            if m.start() > pos:
+                out.append(_render_italic(seg[pos:m.start()], bold=bold))
+            out.append(_emit_run(m.group(1), bold=bold, italic=False, vert="", code=True))
+            pos = m.end()
+        if pos < len(seg):
+            out.append(_render_italic(seg[pos:], bold=bold))
+        return "".join(out)
+
+    def _render_bold(seg: str, *, bold: bool) -> str:
+        out: list[str] = []
+        pos = 0
+        for m in bold_re.finditer(seg):
+            if m.start() > pos:
+                out.append(_render_code(seg[pos:m.start()], bold=bold))
+            out.append(_render_code(m.group(1), bold=True))
+            pos = m.end()
+        if pos < len(seg):
+            out.append(_render_code(seg[pos:], bold=bold))
+        return "".join(out)
+
+    return _render_bold(s, bold=bold_default)
 
 
 def _build_three_line_table_xml(headers: list[str], rows: list[list[str]]) -> str:
