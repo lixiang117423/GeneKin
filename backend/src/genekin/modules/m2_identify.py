@@ -47,16 +47,24 @@ def _species_prefix(species_name: str) -> str:
 
 
 def _candidate_ids(seq_id: str) -> list[str]:
-    """生成用于关联 GFF3 的有序候选 ID（兼容 AtWRKY1_AT2G04880.1、AT2G04880.1、AT2G04880 等格式）。"""
+    """生成用于关联 GFF3 的有序候选 ID（兼容 Ensembl/RAP-DB Os01t...-01、RefSeq XP_...、TAIR10 AT... 等格式）。"""
     cands: list[str] = []
-    for raw in (seq_id, seq_id.rsplit("_", 1)[-1] if "_" in seq_id else ""):
+    raw_variants = [seq_id]
+    if seq_id.startswith("cds-"):
+        raw_variants.append(seq_id[4:])
+    if "_" in seq_id:
+        raw_variants.append(seq_id.rsplit("_", 1)[-1])
+    for raw in raw_variants:
         if not raw:
             continue
         if raw not in cands:
             cands.append(raw)
-        base = raw.split(".")[0]
-        if base and base not in cands:
-            cands.append(base)
+        for stripped in (
+            raw.split(".")[0] if "." in raw else "",
+            re.sub(r"-(?:T|P)?\d{1,3}$", "", raw, flags=re.IGNORECASE),
+        ):
+            if stripped and stripped not in cands:
+                cands.append(stripped)
     return cands
 
 
@@ -66,23 +74,37 @@ def _resolve_locus(seq_id: str, loci_map: dict[str, GeneLocus]) -> tuple[str, st
     for cand in cands:
         if cand in loci_map:
             locus = loci_map[cand]
-            tx_id = seq_id.rsplit("_", 1)[-1] if "_" in seq_id else seq_id
+            tx_id = seq_id.rsplit("_", 1)[-1] if "_" in seq_id and not seq_id.startswith(("XP_", "NP_", "YP_", "WP_")) else seq_id
             return tx_id, locus.gene_id, locus
-    tx_id = seq_id.rsplit("_", 1)[-1] if "_" in seq_id else seq_id
-    gene_id = tx_id.split(".")[0] if "." in tx_id else tx_id
+    tx_id = seq_id.rsplit("_", 1)[-1] if "_" in seq_id and not seq_id.startswith(("XP_", "NP_", "YP_", "WP_")) else seq_id
+    gene_id = re.sub(r"(\.\d+|-\d{1,3})$", "", tx_id) or tx_id
     return tx_id, gene_id, None
+
+
 def _parse_gff3_loci(gff3_path: Path | None) -> dict[str, GeneLocus]:
-    """解析 GFF3 中的 gene 行坐标，支持 Ensembl (gene:AT1G...) 与常规 ID 格式。"""
+    """解析 GFF3 中的 gene/mRNA/transcript/CDS 坐标映射（同时索引基因 ID、转录本 ID 与蛋白 ID）。"""
     loci: dict[str, GeneLocus] = {}
     if gff3_path is None or not gff3_path.is_file():
         return loci
+
+    def _strip_pfx(val: str) -> str:
+        for pfx in ("gene:", "transcript:", "mRNA:", "CDS:", "cds-"):
+            if val.startswith(pfx):
+                val = val[len(pfx) :]
+        return val.strip()
+
+    tx_to_locus: dict[str, GeneLocus] = {}
+    pending_cds_prots: list[tuple[str, str]] = []
 
     with gff3_path.open("r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
             if not line or line.startswith("#"):
                 continue
             parts = line.rstrip("\n").split("\t")
-            if len(parts) < 9 or parts[2] != "gene":
+            if len(parts) < 9:
+                continue
+            ftype = parts[2]
+            if ftype not in ("gene", "mRNA", "transcript", "CDS"):
                 continue
             chrom, start, end, strand, attrs = (
                 parts[0],
@@ -96,20 +118,60 @@ def _parse_gff3_loci(gff3_path: Path | None) -> dict[str, GeneLocus]:
                 if "=" in item:
                     k, v = item.split("=", 1)
                     attr_map[k.strip()] = v.strip()
-            raw_id = attr_map.get("ID") or attr_map.get("gene_id") or attr_map.get("Name") or ""
-            norm_id = raw_id.replace("gene:", "").strip()
-            if not norm_id:
-                continue
-            locus = GeneLocus(
-                gene_id=norm_id,
-                chrom=chrom,
-                start=start,
-                end=end,
-                strand=strand,
-            )
-            loci[norm_id] = locus
-            if "Name" in attr_map and attr_map["Name"]:
-                loci.setdefault(attr_map["Name"], locus)
+
+            if ftype == "gene":
+                raw_id = attr_map.get("ID") or attr_map.get("gene_id") or attr_map.get("Name") or ""
+                norm_id = _strip_pfx(raw_id)
+                if not norm_id:
+                    continue
+                locus = GeneLocus(
+                    gene_id=norm_id,
+                    chrom=chrom,
+                    start=start,
+                    end=end,
+                    strand=strand,
+                )
+                loci[norm_id] = locus
+                for extra_k in ("gene_id", "Name", "locus_tag"):
+                    val = _strip_pfx(attr_map.get(extra_k, ""))
+                    if val:
+                        loci.setdefault(val, locus)
+            elif ftype in ("mRNA", "transcript"):
+                tx_id = _strip_pfx(attr_map.get("ID") or attr_map.get("transcript_id") or "")
+                parent_gene = _strip_pfx((attr_map.get("Parent") or "").split(",")[0])
+                locus = loci.get(parent_gene)
+                if locus is None:
+                    locus = GeneLocus(
+                        gene_id=parent_gene or tx_id,
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        strand=strand,
+                    )
+                if tx_id:
+                    loci.setdefault(tx_id, locus)
+                    tx_to_locus[tx_id] = locus
+                for extra_k in ("transcript_id", "Name"):
+                    val = _strip_pfx(attr_map.get(extra_k, ""))
+                    if val:
+                        loci.setdefault(val, locus)
+                        tx_to_locus.setdefault(val, locus)
+            elif ftype == "CDS":
+                prot = attr_map.get("protein_id", "").strip()
+                if prot:
+                    parent_tx = _strip_pfx((attr_map.get("Parent") or "").split(",")[0])
+                    if parent_tx in tx_to_locus:
+                        loci.setdefault(prot, tx_to_locus[parent_tx])
+                    elif parent_tx in loci:
+                        loci.setdefault(prot, loci[parent_tx])
+                    else:
+                        pending_cds_prots.append((prot, parent_tx))
+
+    for prot, parent_tx in pending_cds_prots:
+        if parent_tx in tx_to_locus:
+            loci.setdefault(prot, tx_to_locus[parent_tx])
+        elif parent_tx in loci:
+            loci.setdefault(prot, loci[parent_tx])
     return loci
 
 

@@ -1,0 +1,6 @@
+case_id	species	family	without_g1_members	with_g1_canonical_genes	redundant_isoforms_removed	member_inflation_pct	spurious_same_gene_pairs_without_g1	cds_verified_pairs	verified_ks_le_0_01_pairs	spurious_pairs_with_g1
+arabidopsis	Arabidopsis thaliana	WRKY	127	72	55	76.39	138	138	126	0
+tomato	Solanum lycopersicum	WRKY	79	79	0	0.0	0	0	0	0
+peach	Prunus persica	WRKY	85	58	27	46.55	49	49	46	0
+peach_nac	Prunus persica	NAC	186	115	71	61.74	141	141	113	0
+rice	Oryza sativa	NAC	113	101	12	11.88	12	12	6	0

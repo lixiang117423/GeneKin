@@ -138,6 +138,83 @@ def _find_asset(project: ProjectMetadata, roles: tuple[str, ...]) -> Path | None
     return None
 
 
+def _build_gff3_tx_to_gene_map(gff_path: Path | None) -> dict[str, str]:
+    """从 GFF3 构建 transcript_id / protein_id -> gene_id 权威映射（兼容 Ensembl/RAP-DB/RefSeq/Phytozome）。"""
+    if gff_path is None or not gff_path.is_file():
+        return {}
+    tx_to_gene: dict[str, str] = {}
+    prot_to_tx: dict[str, str] = {}
+
+    def _strip_prefix(val: str) -> str:
+        for pfx in ("gene:", "transcript:", "mRNA:", "CDS:", "cds-"):
+            if val.startswith(pfx):
+                val = val[len(pfx) :]
+        return val.strip()
+
+    with gff_path.open("r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if not line or line.startswith("#"):
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 9:
+                continue
+            ftype = parts[2]
+            if ftype not in ("mRNA", "transcript", "CDS"):
+                continue
+            attrs: dict[str, str] = {}
+            for item in parts[8].split(";"):
+                if "=" in item:
+                    k, v = item.split("=", 1)
+                    attrs[k.strip()] = v.strip()
+            if ftype in ("mRNA", "transcript"):
+                tx_raw = attrs.get("ID") or attrs.get("transcript_id") or ""
+                parent_raw = (attrs.get("Parent") or "").split(",")[0]
+                tx_id = _strip_prefix(tx_raw)
+                gene_id = _strip_prefix(parent_raw)
+                if tx_id and gene_id:
+                    tx_to_gene[tx_id] = gene_id
+                    if tx_raw.strip() and tx_raw.strip() != tx_id:
+                        tx_to_gene[tx_raw.strip()] = gene_id
+                t_attr = attrs.get("transcript_id")
+                if t_attr and gene_id:
+                    tx_to_gene[_strip_prefix(t_attr)] = gene_id
+            elif ftype == "CDS":
+                prot = attrs.get("protein_id") or ""
+                parent_raw = (attrs.get("Parent") or "").split(",")[0]
+                if prot and parent_raw:
+                    prot_to_tx[prot.strip()] = _strip_prefix(parent_raw)
+
+    for prot_id, tx_id in prot_to_tx.items():
+        if tx_id in tx_to_gene:
+            tx_to_gene.setdefault(prot_id, tx_to_gene[tx_id])
+    return tx_to_gene
+
+
+def _infer_gene_key(clean_id: str, description: str, tx_to_gene: dict[str, str]) -> str:
+    """稳健推断单基因去冗余主键：优先 GFF3 映射 -> FASTA 描述 gene: 字段 -> 通用剪接后缀剥离。"""
+    if clean_id in tx_to_gene:
+        return tx_to_gene[clean_id]
+    stripped = clean_id[4:] if clean_id.startswith("cds-") else clean_id
+    if stripped in tx_to_gene:
+        return tx_to_gene[stripped]
+
+    # Ensembl / RefSeq FASTA 描述常含 `gene:Os06g0608300` 或 `[gene=XXX]` / `locus_tag=XXX`
+    import re
+
+    m_gene = re.search(r"(?:^|\s|\[)(?:gene|locus_tag)[:=]([^\s\];,]+)", description)
+    if m_gene:
+        g = m_gene.group(1).strip()
+        for pfx in ("gene:", "gene-"):
+            if g.startswith(pfx):
+                g = g[len(pfx) :]
+        if g:
+            return g
+
+    # 通用剪接异构体后缀剥离（.1, .2, .t1, .p1, -01, -02, -T1, -P1）
+    base = re.sub(r"(\.(?:t|p|mRNA)?\d+|-(?:T|P)?\d{1,3})$", "", clean_id, flags=re.IGNORECASE)
+    return base or clean_id
+
+
 def _run_m1_clean(project: ProjectMetadata, out_dir: Path) -> tuple[dict[str, Any], list[GuardrailReport], list[str]]:
     """M1 真实基础引擎：FASTA 净化、按基因最长转录本去冗余与内部终止密码子分流。"""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -155,6 +232,7 @@ def _run_m1_clean(project: ProjectMetadata, out_dir: Path) -> tuple[dict[str, An
         )
         return {"input_sequences": 0, "canonical_sequences": 0, "internal_stop_flagged": 0}, [guardrail], []
 
+    tx_to_gene = _build_gff3_tx_to_gene_map(gff_path)
     raw_count = 0
     internal_stop_ids: list[str] = []
     longest_by_gene: dict[str, tuple[str, str]] = {}
@@ -168,7 +246,7 @@ def _run_m1_clean(project: ProjectMetadata, out_dir: Path) -> tuple[dict[str, An
         if "*" in seq_str or "." in seq_str:
             internal_stop_ids.append(clean_id)
             continue
-        gene_key = clean_id.split(".")[0] if "." in clean_id else clean_id
+        gene_key = _infer_gene_key(clean_id, rec.description, tx_to_gene)
         prev = longest_by_gene.get(gene_key)
         if prev is None or len(seq_str) > len(prev[1]):
             longest_by_gene[gene_key] = (clean_id, seq_str)

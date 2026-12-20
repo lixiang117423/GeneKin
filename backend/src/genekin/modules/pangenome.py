@@ -17,21 +17,13 @@ from Bio import SeqIO
 
 from genekin.contracts.pipeline import GuardrailLevel, GuardrailReport
 from genekin.contracts.workspace import ProjectMetadata
+from genekin.engine.tool_detector import resolve_executable
 
 
 def _find_blast_bin(name: str) -> str:
-    found = shutil.which(name)
-    if found:
-        return found
-    for extra in (
-        Path("/opt/homebrew/bin"),
-        Path("/usr/local/bin"),
-        Path.home() / "miniforge3" / "envs" / "blast" / "bin",
-        Path.home() / "miniforge3" / "envs" / "bioinftools" / "bin",
-    ):
-        cand = extra / name
-        if cand.is_file():
-            return str(cand)
+    exe, _ = resolve_executable((name,))
+    if exe:
+        return exe
     raise RuntimeError(f"Required NCBI BLAST+ tool '{name}' not found.")
 
 

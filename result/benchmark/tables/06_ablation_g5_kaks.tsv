@@ -1,0 +1,7 @@
+run_id	species	family	all_pairs_n	all_pairs_ks_median	wgd_pairs_n	wgd_unsat_pairs_n	wgd_unsat_ks_median	wgd_unsat_ks_iqr	non_wgd_unsat_pairs_n	saturated_gt2_n	saturated_gt2_pct	noise_or_saturated_excluded_n	noise_or_saturated_excluded_pct
+at_wrky	Arabidopsis thaliana	WRKY	89	2.2525	26	20	0.8907	0.5929	17	52	58.43	69	77.53
+sl_wrky	Solanum lycopersicum	WRKY	109	1.7543	35	30	0.7731	1.1541	33	46	42.2	79	72.48
+sl_nac	Solanum lycopersicum	NAC	110	1.9118	59	41	1.1785	0.6269	19	50	45.45	69	62.73
+pp_wrky	Prunus persica	WRKY	77	2.8223	22	7	1.3569	0.2417	11	59	76.62	70	90.91
+pp_nac	Prunus persica	NAC	180	2.0743	57	29	0.4925	1.283	58	93	51.67	151	83.89
+os_nac	Oryza sativa	NAC	152	0.8464	50	45	0.6964	0.5194	86	21	13.82	107	70.39

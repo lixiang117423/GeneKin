@@ -1,18 +1,46 @@
-import { useState } from "react";
-import { Download } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Download, Maximize2, X } from "lucide-react";
+import { getDict, type UiLang } from "../i18n";
+import type { PlotExportFormat } from "../types/contracts";
+
+export type RenderedFigureId =
+  | "fig_m3_properties"
+  | "fig2_phylo"
+  | "fig3_circos"
+  | "fig5_kaks"
+  | "fig6_promoter_expr";
 
 interface ExtraFigurePanelProps {
-  figureId: "fig3_circos" | "fig5_kaks" | "fig6_promoter_expr";
+  lang: UiLang;
+  figureId: RenderedFigureId;
   title: string;
-  data: Record<string, unknown> | null;
-  onExport: (figureId: string, fmt: "pdf" | "svg" | "png") => Promise<void>;
+  previewUrl: string | null;
+  ready: boolean;
+  toolbarExtra?: ReactNode;
+  onExport: (figureId: string, fmt: PlotExportFormat) => Promise<void>;
 }
 
-export function ExtraFigurePanel({ figureId, title, data, onExport }: ExtraFigurePanelProps) {
+export function ExtraFigurePanel({
+  lang,
+  figureId,
+  title,
+  previewUrl,
+  ready,
+  toolbarExtra,
+  onExport,
+}: ExtraFigurePanelProps) {
+  const t = getDict(lang);
   const [busy, setBusy] = useState<string | null>(null);
-  const ready = Boolean(data?.ready);
+  const [zoomed, setZoomed] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const [imgLoading, setImgLoading] = useState(true);
 
-  const trigger = async (fmt: "pdf" | "svg" | "png") => {
+  useEffect(() => {
+    setImgError(false);
+    setImgLoading(Boolean(ready && previewUrl));
+  }, [previewUrl, figureId, ready]);
+
+  const trigger = async (fmt: PlotExportFormat) => {
     setBusy(fmt);
     try {
       await onExport(figureId, fmt);
@@ -25,20 +53,32 @@ export function ExtraFigurePanel({ figureId, title, data, onExport }: ExtraFigur
     <div className="space-y-3 rounded-xl p-4 surface-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold">{title}</h2>
+          <h3 className="text-sm font-semibold">{title}</h3>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            基于 PlotSpec 毫米尺寸协议渲染真矢量出版图（Arial TrueType 嵌入）
+            {t.extraFigSubtitle}
           </p>
         </div>
-        <div className="flex items-center gap-1.5">
-          {(["pdf", "svg", "png"] as const).map((fmt) => (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {toolbarExtra}
+          {ready && previewUrl && !imgError && (
+            <button
+              type="button"
+              onClick={() => setZoomed(true)}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs surface-card hover:opacity-80"
+              title={t.zoomFigureBtn}
+            >
+              <Maximize2 size={12} />
+              {t.zoomFigureBtn}
+            </button>
+          )}
+          {(["pdf", "svg", "png", "pptx"] as const).map((fmt) => (
             <button
               key={fmt}
               type="button"
               disabled={!ready || busy !== null}
               onClick={() => void trigger(fmt)}
               className="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-white disabled:opacity-40"
-              style={{ backgroundColor: "var(--accent)" }}
+              style={{ backgroundColor: fmt === "pptx" ? "#B45309" : "var(--accent)" }}
             >
               <Download size={12} />
               {busy === fmt ? "..." : fmt.toUpperCase()}
@@ -47,47 +87,67 @@ export function ExtraFigurePanel({ figureId, title, data, onExport }: ExtraFigur
         </div>
       </div>
 
-      {!ready ? (
+      {!ready || !previewUrl ? (
         <div
           className="rounded-lg p-6 text-center text-xs"
           style={{ backgroundColor: "var(--bg-subtle)", color: "var(--text-secondary)" }}
         >
-          请先运行「一键 9 步流水线」生成该图源数据。
+          {t.extraFigEmptyHint}
+        </div>
+      ) : imgError ? (
+        <div
+          className="rounded-lg p-6 text-center text-xs"
+          style={{ backgroundColor: "var(--bg-subtle)", color: "var(--text-secondary)" }}
+        >
+          {t.figurePreviewLoadingError}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          {figureId === "fig3_circos" &&
-            Object.entries((data?.member_mode_counts as Record<string, number>) ?? {}).map(([k, v]) => (
-              <div key={k} className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
-                <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>{k}</div>
-                <div className="mt-1 text-base font-semibold tabular-nums">{v}</div>
-              </div>
-            ))}
-          {figureId === "fig5_kaks" && (
-            <>
-              <div className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
-                <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>有效 Ka/Ks 中位数</div>
-                <div className="mt-1 text-base font-semibold tabular-nums">{String(data?.kaks_median ?? "-")}</div>
-              </div>
-              <div className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
-                <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>WGD 锚定 Ks 中位数</div>
-                <div className="mt-1 text-base font-semibold tabular-nums">{String(data?.wgd_ks_median ?? "-")}</div>
-              </div>
-              <div className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
-                <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>评估同源对总数</div>
-                <div className="mt-1 text-base font-semibold tabular-nums">
-                  {Array.isArray(data?.pairs) ? data.pairs.length : 0}
-                </div>
-              </div>
-            </>
+        <div
+          onClick={() => setZoomed(true)}
+          className="relative cursor-zoom-in overflow-hidden rounded-lg border bg-white p-2"
+          style={{ borderColor: "var(--border-hairline)", minHeight: "220px" }}
+          title={t.zoomFigureBtn}
+        >
+          {imgLoading && (
+            <div
+              className="absolute inset-0 flex items-center justify-center bg-white/90 text-xs"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              {lang === "en" ? "Rendering figure..." : "正在渲染图表..."}
+            </div>
           )}
-          {figureId === "fig6_promoter_expr" &&
-            Object.entries((data?.category_totals as Record<string, number>) ?? {}).map(([k, v]) => (
-              <div key={k} className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
-                <div className="text-[11px]" style={{ color: "var(--text-secondary)" }}>{k} 元件数</div>
-                <div className="mt-1 text-base font-semibold tabular-nums">{v}</div>
-              </div>
-            ))}
+          <img
+            key={previewUrl}
+            src={previewUrl}
+            alt={title}
+            onLoad={() => setImgLoading(false)}
+            onError={() => {
+              setImgLoading(false);
+              setImgError(true);
+            }}
+            className="mx-auto max-h-[540px] w-full object-contain"
+          />
+        </div>
+      )}
+
+      {zoomed && previewUrl && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-6"
+          onClick={() => setZoomed(false)}
+        >
+          <div
+            className="relative max-h-[92vh] max-w-[92vw] overflow-auto rounded-2xl bg-white p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomed(false)}
+              className="absolute right-3 top-3 rounded-full bg-slate-900/80 p-1.5 text-white hover:bg-slate-900"
+            >
+              <X size={16} />
+            </button>
+            <img src={previewUrl} alt={title} className="max-h-[84vh] w-auto object-contain" />
+          </div>
         </div>
       )}
     </div>

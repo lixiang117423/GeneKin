@@ -1,14 +1,24 @@
 /** 同构 REST + WebSocket 客户端（无缝兼容本机 Sidecar 与远程 Linux 服务器）。 */
 
 import type {
+  AIChatMessage,
+  AIChatResponse,
   AIInterpretResponse,
+  AIModelListResponse,
   AIProviderConfig,
+  AIProviderPreset,
+  AISettingsPublicView,
+  AISettingsUpdatePayload,
+  AITestConnectionResponse,
   CompositePlotData,
   DAGRunStatus,
+  ManuscriptExportFormat,
   PipelineEvent,
+  PlotExportFormat,
   PlotSpec,
   ProjectMetadata,
   ProjectSummary,
+  ProviderProtocol,
   StepId,
   StepSpec,
   ToolInfo,
@@ -44,12 +54,58 @@ export class GeneKinApiClient {
     return (await resp.json()) as T;
   }
 
-  health(): Promise<{ status: string; version: string; data_dir: string }> {
+  health(): Promise<{
+    status: string;
+    version: string;
+    data_dir: string;
+    runtime_mode?: "bundled" | "dev";
+    bundled_bin_dir?: string | null;
+  }> {
     return this.request("/health");
   }
 
   listTools(): Promise<ToolInfo[]> {
     return this.request("/system/tools");
+  }
+
+  getAIProviderPresets(): Promise<AIProviderPreset[]> {
+    return this.request("/settings/ai/providers");
+  }
+
+  getAISettings(): Promise<AISettingsPublicView> {
+    return this.request("/settings/ai");
+  }
+
+  updateAISettings(payload: AISettingsUpdatePayload): Promise<AISettingsPublicView> {
+    return this.request("/settings/ai", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  testAISettings(payload: {
+    provider_name: string;
+    protocol?: ProviderProtocol;
+    base_url?: string;
+    model?: string;
+    api_key?: string;
+  }): Promise<AITestConnectionResponse> {
+    return this.request("/settings/ai/test", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  fetchAIModels(payload: {
+    provider_name: string;
+    protocol?: ProviderProtocol;
+    base_url?: string;
+    api_key?: string;
+  }): Promise<AIModelListResponse> {
+    return this.request("/settings/ai/models", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   }
 
   getPipelineSpecs(): Promise<StepSpec[]> {
@@ -95,6 +151,29 @@ export class GeneKinApiClient {
     return this.request(`/projects/${projectId}`);
   }
 
+  deleteProject(projectId: string): Promise<{ deleted: boolean; project_id: string }> {
+    return this.request(`/projects/${projectId}`, { method: "DELETE" });
+  }
+
+  attachAsset(projectId: string, role: string, path: string): Promise<ProjectMetadata> {
+    return this.request(`/projects/${projectId}/assets`, {
+      method: "POST",
+      body: JSON.stringify({ role, path }),
+    });
+  }
+
+  getStepTable(
+    projectId: string,
+    stepId: string
+  ): Promise<{ step_id: string; columns: string[]; rows: Array<Record<string, string>> }> {
+    return this.request(`/projects/${projectId}/steps/${stepId}/table`);
+  }
+
+  getPlotPreviewUrl(projectId: string, figureId: string, cacheKey?: string | number): string {
+    const q = cacheKey !== undefined ? `?v=${encodeURIComponent(String(cacheKey))}` : "";
+    return `${this.baseUrl}/projects/${projectId}/plots/${figureId}/preview${q}`;
+  }
+
   getDag(projectId: string): Promise<DAGRunStatus> {
     return this.request(`/projects/${projectId}/dag`);
   }
@@ -124,7 +203,7 @@ export class GeneKinApiClient {
   async downloadPlotExport(
     projectId: string,
     figureId: string,
-    fmt: "pdf" | "svg" | "png"
+    fmt: PlotExportFormat
   ): Promise<Blob> {
     const resp = await fetch(
       `${this.baseUrl}/projects/${projectId}/plots/${figureId}/export?fmt=${fmt}`,
@@ -138,7 +217,7 @@ export class GeneKinApiClient {
 
   async downloadProjectExport(
     projectId: string,
-    kind: "excel" | "ro-crate" | "html-report"
+    kind: "excel" | "ro-crate" | "html-report" | "figures-pptx"
   ): Promise<Blob> {
     const resp = await fetch(`${this.baseUrl}/projects/${projectId}/exports/${kind}`, {
       method: "POST",
@@ -158,6 +237,29 @@ export class GeneKinApiClient {
       method: "POST",
       body: JSON.stringify({ language, provider: provider ?? null }),
     });
+  }
+
+  async exportManuscript(
+    projectId: string,
+    payload: {
+      format: ManuscriptExportFormat;
+      language: "zh" | "en";
+      include_figures?: boolean;
+      methods?: string;
+      results?: string;
+      bibtex?: string;
+      mode?: string;
+    }
+  ): Promise<Blob> {
+    const resp = await fetch(`${this.baseUrl}/projects/${projectId}/manuscript/export`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      throw new Error(`Manuscript export (${payload.format}) failed: HTTP ${resp.status}`);
+    }
+    return await resp.blob();
   }
 
   getPangenomePresets(): Promise<{
@@ -187,7 +289,7 @@ export class GeneKinApiClient {
 
   async downloadPangenomeExport(
     projectId: string,
-    fmt: "pdf" | "svg" | "png"
+    fmt: PlotExportFormat
   ): Promise<Blob> {
     const resp = await fetch(`${this.baseUrl}/projects/${projectId}/pangenome/export?fmt=${fmt}`, {
       method: "POST",
@@ -202,15 +304,35 @@ export class GeneKinApiClient {
     projectId: string,
     scope: string,
     question: string,
-    provider?: AIProviderConfig
+    provider?: AIProviderConfig,
+    language: "zh" | "en" = "zh"
   ): Promise<AIInterpretResponse> {
     return this.request(`/projects/${projectId}/ai/interpret`, {
       method: "POST",
       body: JSON.stringify({
         scope,
         question,
-        language: "zh",
+        language,
         provider: provider ?? null,
+      }),
+    });
+  }
+
+  chatAI(
+    projectId: string,
+    payload: {
+      question: string;
+      scope: string;
+      language: "zh" | "en";
+      history: AIChatMessage[];
+      provider?: AIProviderConfig | null;
+    }
+  ): Promise<AIChatResponse> {
+    return this.request(`/projects/${projectId}/ai/chat`, {
+      method: "POST",
+      body: JSON.stringify({
+        ...payload,
+        provider: payload.provider ?? null,
       }),
     });
   }

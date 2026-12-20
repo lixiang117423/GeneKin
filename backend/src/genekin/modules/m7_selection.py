@@ -21,12 +21,14 @@ _BASES = ("A", "C", "G", "T")
 
 
 def _build_synonymous_site_table() -> dict[str, tuple[float, float]]:
-    """预计算标准遗传密码 61 个有义密码子的同义位点数 (S) 与非同义位点数 (N)。"""
+    """预计算标准遗传密码 61 个有义密码子的同义位点数 (S) 与非同义位点数 (N)（Nei-Gojobori 1986，分母剔除终止突变）。"""
     table: dict[str, tuple[float, float]] = {}
     for codon, aa in _STD_TABLE.forward_table.items():
         s_sites = 0.0
+        n_sites = 0.0
         for pos in range(3):
             syn_mut = 0
+            nsyn_mut = 0
             non_stop = 0
             for b in _BASES:
                 if b == codon[pos]:
@@ -37,9 +39,12 @@ def _build_synonymous_site_table() -> dict[str, tuple[float, float]]:
                 non_stop += 1
                 if _STD_TABLE.forward_table.get(mut) == aa:
                     syn_mut += 1
+                else:
+                    nsyn_mut += 1
             if non_stop > 0:
-                s_sites += syn_mut / 3.0
-        table[codon] = (s_sites, 3.0 - s_sites)
+                s_sites += syn_mut / non_stop
+                n_sites += nsyn_mut / non_stop
+        table[codon] = (s_sites, n_sites)
     return table
 
 

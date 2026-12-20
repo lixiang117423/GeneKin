@@ -65,6 +65,7 @@ export interface ProjectMetadata {
   pfam_ids: string[];
   mode: "plant" | "animal" | "microbial";
   workspace_dir: string;
+  assets: Array<{ role: string; path: string }>;
   created_at: string;
   updated_at: string;
 }
@@ -79,7 +80,12 @@ export interface ToolInfo {
   executable: string | null;
   version: string | null;
   fallback_note: string;
+  source?: "bundled" | "system" | "missing";
 }
+
+export type PlotExportFormat = "pdf" | "svg" | "png" | "pptx";
+export type ManuscriptExportFormat = "docx" | "md" | "tex" | "html" | "bib";
+export type ProviderProtocol = "openai_compatible" | "anthropic" | "gemini";
 
 export interface PlotSpec {
   figure_id: string;
@@ -104,6 +110,7 @@ export interface PlotSpec {
   };
   bootstrap_threshold: number;
   legend_position: string;
+  extra?: Record<string, unknown>;
 }
 
 export interface EvidenceCitation {
@@ -115,11 +122,107 @@ export interface EvidenceCitation {
 
 export interface AIProviderConfig {
   provider_name: string;
+  protocol?: ProviderProtocol;
   base_url: string;
   model: string;
   api_key: string;
   temperature: number;
   privacy_policy: "strict_summary" | "standard_metadata";
+}
+
+export interface AIProviderPreset {
+  provider_id: string;
+  display_name: string;
+  display_name_zh: string;
+  category: "china" | "global" | "local" | "custom";
+  protocol: ProviderProtocol;
+  base_url: string;
+  default_model: string;
+  recommended_models: string[];
+  requires_api_key: boolean;
+  key_placeholder: string;
+  docs_hint: string;
+}
+
+export interface SavedProviderPublicView {
+  provider_name: string;
+  protocol: ProviderProtocol;
+  base_url: string;
+  model: string;
+  has_api_key: boolean;
+  masked_api_key: string;
+}
+
+export interface AISettingsPublicView {
+  active_provider: string;
+  temperature: number;
+  privacy_policy: "strict_summary" | "standard_metadata";
+  configured: boolean;
+  active_model: string;
+  active_base_url: string;
+  active_protocol: ProviderProtocol;
+  providers: Record<string, SavedProviderPublicView>;
+  updated_at: string;
+}
+
+export interface AISettingsUpdatePayload {
+  active_provider?: string;
+  temperature?: number;
+  privacy_policy?: "strict_summary" | "standard_metadata";
+  providers?: Record<
+    string,
+    {
+      protocol?: ProviderProtocol;
+      base_url?: string;
+      model?: string;
+      api_key?: string;
+      clear_api_key?: boolean;
+    }
+  >;
+}
+
+export interface AITestConnectionResponse {
+  ok: boolean;
+  provider_name: string;
+  protocol: string;
+  model: string;
+  latency_ms: number;
+  message: string;
+  reply_preview: string;
+}
+
+export interface AIModelOption {
+  id: string;
+  name: string;
+  release_date?: string;
+}
+
+export interface AIModelListResponse {
+  ok: boolean;
+  provider_name: string;
+  protocol: string;
+  source: "live_api" | "catalog_sync" | "preset_fallback";
+  models: string[];
+  model_items?: AIModelOption[];
+  default_model: string;
+  message: string;
+}
+
+export interface AIChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AIChatResponse {
+  answer: string;
+  mode: "live_llm" | "local_grounded_qa";
+  provider_used: string;
+  model_used: string;
+  citations: EvidenceCitation[];
+  matched_genes: Array<Record<string, unknown>>;
+  suggested_questions: string[];
+  tool_actions?: Array<Record<string, unknown>>;
+  warning?: string | null;
 }
 
 export interface CompositeDomainHit {

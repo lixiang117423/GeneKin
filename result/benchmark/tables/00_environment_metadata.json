@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-12-20 16:32",
+  "genekin_version": "0.7.0",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "python_version": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]",
+  "cpu_count": 10,
+  "tools": [
+    {
+      "tool_id": "hmmsearch",
+      "display_name": "HMMER3 / pyhmmer",
+      "license_zone": "green",
+      "spdx_license": "BSD-3-Clause",
+      "invocation_mode": "in_process_or_cli",
+      "available": true,
+      "executable": "in-process:pyhmmer",
+      "version": "pyhmmer 0.12.3",
+      "fallback_note": "Bundled in-process pyhmmer Cython engine (zero CLI required)",
+      "source": "bundled"
+    },
+    {
+      "tool_id": "diamond",
+      "display_name": "DIAMOND",
+      "license_zone": "yellow",
+      "spdx_license": "GPL-3.0-or-later",
+      "invocation_mode": "isolated_subprocess",
+      "available": true,
+      "executable": "/opt/homebrew/bin/diamond",
+      "version": "diamond version 2.2.8",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "makeblastdb",
+      "display_name": "NCBI BLAST+ (makeblastdb)",
+      "license_zone": "green",
+      "spdx_license": "Public-Domain",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/Users/lixiang/miniforge3/envs/blast/bin/makeblastdb",
+      "version": "makeblastdb: 2.17.0+",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "blastp",
+      "display_name": "NCBI BLAST+ (blastp)",
+      "license_zone": "green",
+      "spdx_license": "Public-Domain",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/Users/lixiang/miniforge3/envs/blast/bin/blastp",
+      "version": "blastp: 2.17.0+",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "tblastn",
+      "display_name": "NCBI BLAST+ (tblastn)",
+      "license_zone": "green",
+      "spdx_license": "Public-Domain",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/Users/lixiang/miniforge3/envs/blast/bin/tblastn",
+      "version": "tblastn: 2.17.0+",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "rpsblast",
+      "display_name": "NCBI CDD (rpsblast+)",
+      "license_zone": "green",
+      "spdx_license": "Public-Domain",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/Users/lixiang/miniforge3/envs/blast/bin/rpsblast",
+      "version": "rpsblast: 2.17.0+",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "mafft",
+      "display_name": "MAFFT",
+      "license_zone": "green",
+      "spdx_license": "BSD-3-Clause",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/opt/homebrew/bin/mafft",
+      "version": "v7.526 (2024/Apr/26)",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "trimal",
+      "display_name": "trimAl",
+      "license_zone": "yellow",
+      "spdx_license": "GPL-3.0-or-later",
+      "invocation_mode": "isolated_subprocess",
+      "available": false,
+      "executable": null,
+      "version": null,
+      "fallback_note": "Built-in pure-Python gap/entropy trimmer used when trimAl is absent",
+      "source": "missing"
+    },
+    {
+      "tool_id": "iqtree",
+      "display_name": "IQ-TREE 2/3",
+      "license_zone": "yellow",
+      "spdx_license": "GPL-2.0-or-later",
+      "invocation_mode": "isolated_subprocess",
+      "available": true,
+      "executable": "/opt/homebrew/bin/iqtree3",
+      "version": "IQ-TREE single-core version 3.1.4 for MacOS ARM 64-bit built Sep 10 2026",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "fasttree",
+      "display_name": "FastTree 2",
+      "license_zone": "yellow",
+      "spdx_license": "GPL-2.0-or-later",
+      "invocation_mode": "isolated_subprocess",
+      "available": true,
+      "executable": "/opt/homebrew/bin/FastTree",
+      "version": "Detailed usage for FastTree 2.1.11 Double precision (No SSE3), OpenMP (10 threads):",
+      "fallback_note": "",
+      "source": "system"
+    },
+    {
+      "tool_id": "gffread",
+      "display_name": "gffread",
+      "license_zone": "green",
+      "spdx_license": "MIT",
+      "invocation_mode": "cli",
+      "available": true,
+      "executable": "/opt/homebrew/bin/gffread",
+      "version": "0.12.9",
+      "fallback_note": "Built-in pure-Python canonical GFF3 parser available",
+      "source": "system"
+    }
+  ]
+}

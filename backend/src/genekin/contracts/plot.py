@@ -62,6 +62,7 @@ class PlotSpec(BaseModel):
             "Group I": "#0072B2",
             "Group II": "#E69F00",
             "Group III": "#009E73",
+            "Group IV": "#CC79A7",
             "Control": "#999999",
         }
     )
@@ -82,7 +83,7 @@ def build_default_plot_specs(family_name: str) -> list[PlotSpec]:
         PlotSpec(
             figure_id="fig1_composite",
             figure_type=FigureType.COMPOSITE_TREE_DOMAIN,
-            title=f"{family_name} Phylogeny, Motifs, Domains & Gene Structure",
+            title=f"{family_name} Phylogeny, Conserved Domains & Gene Structure",
             tracks=[
                 TrackSpec(track_id="tree", label="Phylogeny", width_ratio=2.2),
                 TrackSpec(track_id="motif", label="Conserved Motifs", width_ratio=1.6),
@@ -99,8 +100,8 @@ def build_default_plot_specs(family_name: str) -> list[PlotSpec]:
         PlotSpec(
             figure_id="fig3_circos",
             figure_type=FigureType.CIRCOS_SYNTENY,
-            title=f"{family_name} Chromosomal Distribution & Intraspecific Synteny",
-            canvas=CanvasSpec(preset="double_column", width_mm=160.0, height_mm=160.0),
+            title=f"{family_name} Chromosomal Distribution & Duplication Modes",
+            canvas=CanvasSpec(preset="double_column", width_mm=165.0, height_mm=130.0),
         ),
         PlotSpec(
             figure_id="fig4_linear_synteny",
@@ -117,7 +118,7 @@ def build_default_plot_specs(family_name: str) -> list[PlotSpec]:
         PlotSpec(
             figure_id="fig6_promoter_expr",
             figure_type=FigureType.PROMOTER_EXPR,
-            title=f"{family_name} Cis-Elements & Paralog Expression Divergence",
+            title=f"{family_name} Promoter Cis-Acting Regulatory Elements",
             canvas=CanvasSpec(preset="double_column", width_mm=175.0, height_mm=125.0),
         ),
     ]

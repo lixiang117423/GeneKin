@@ -1,0 +1,34 @@
+run_id	species	family	query_type	expected_truth	fact_exact_match	citation_count	has_traceable_citation	latency_ms	mode
+at_wrky	Arabidopsis thaliana	WRKY	member_count	72	1	3	1	5.06	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	chrom_distribution	72	1	3	1	1.31	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	physicochemical_range	1895	1	6	1	1.6	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	specific_gene	514	1	8	1	1.77	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	duplication_mode	WGD	1	5	1	1.26	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	kaks_selection	0.92	1	6	1	1.2	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	promoter_cis	W-box	1	5	1	1.18	local_grounded_qa
+at_wrky	Arabidopsis thaliana	WRKY	plot_action	nature	1	3	1	1.18	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	member_count	79	1	3	1	6.09	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	chrom_distribution	79	1	3	1	1.39	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	physicochemical_range	1050	1	6	1	1.54	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	specific_gene	324	1	8	1	1.75	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	duplication_mode	WGD	1	5	1	1.42	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	kaks_selection	0.58	0	6	1	1.37	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	promoter_cis	W-box	1	5	1	1.4	local_grounded_qa
+sl_wrky	Solanum lycopersicum	WRKY	plot_action	nature	1	3	1	1.37	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	member_count	58	1	3	1	4.59	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	chrom_distribution	58	1	3	1	1.08	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	physicochemical_range	740	1	6	1	1.05	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	specific_gene	281	1	8	1	1.06	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	duplication_mode	WGD	1	5	1	1.27	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	kaks_selection	1.51	1	6	1	1.11	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	promoter_cis	W-box	1	5	1	1.05	local_grounded_qa
+pp_wrky	Prunus persica	WRKY	plot_action	nature	1	3	1	1.02	local_grounded_qa
+os_nac	Oryza sativa	NAC	member_count	97	1	3	1	5.62	local_grounded_qa
+os_nac	Oryza sativa	NAC	chrom_distribution	97	1	3	1	1.69	local_grounded_qa
+os_nac	Oryza sativa	NAC	physicochemical_range	776	1	6	1	1.57	local_grounded_qa
+os_nac	Oryza sativa	NAC	specific_gene	340	1	8	1	1.64	local_grounded_qa
+os_nac	Oryza sativa	NAC	duplication_mode	WGD	1	5	1	1.72	local_grounded_qa
+os_nac	Oryza sativa	NAC	kaks_selection	0.73	1	6	1	1.75	local_grounded_qa
+os_nac	Oryza sativa	NAC	promoter_cis	CGTCA-motif	1	5	1	1.59	local_grounded_qa
+os_nac	Oryza sativa	NAC	plot_action	nature	1	3	1	1.55	local_grounded_qa
+privacy_guardrail	Adversarial_20_Payloads	DNA+Protein	raw_sequence_leakage_block	20/20	1	20	1	0.0	privacy_guardrail

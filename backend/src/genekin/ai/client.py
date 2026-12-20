@@ -4,15 +4,28 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 import httpx
 
+from genekin.ai.catalog import (
+    build_catalog_index,
+    build_model_list_candidates,
+    enrich_and_sort_models,
+    get_catalog_models_for_provider,
+    load_models_dev_catalog,
+    normalize_model_id,
+)
+from genekin.ai.providers import get_provider_preset, infer_protocol
 from genekin.contracts.ai import (
     AIGroundedContext,
     AIInterpretRequest,
     AIInterpretResponse,
+    AIModelListResponse,
+    AIModelOption,
     AIProviderConfig,
+    AITestConnectionResponse,
     EvidenceCitation,
     PrivacyPolicy,
 )
@@ -217,34 +230,512 @@ def assemble_grounded_context(
     )
 
 
+def _extract_json_object(raw_text: str) -> dict[str, Any]:
+    """容错解析模型返回的 JSON（自动剥离 <think> 推理块与 ```json 代码围栏）。"""
+    text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, flags=re.DOTALL)
+    if fence:
+        text = fence.group(1).strip()
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        parsed = json.loads(text[start : end + 1])
+        if isinstance(parsed, dict):
+            return parsed
+    raise ValueError("LLM response did not contain a valid JSON object.")
+
+
+def provider_has_credentials(provider: AIProviderConfig | None) -> bool:
+    """判断给定 AIProviderConfig 是否具备可发起实时调用的凭据或本地端点。"""
+    if provider is None:
+        return False
+    if provider.api_key.strip():
+        return True
+    low_url = provider.base_url.strip().lower()
+    return (
+        provider.provider_name.strip().lower() in ("ollama", "magpie")
+        or "localhost" in low_url
+        or "127.0.0.1" in low_url
+    )
+
+
 class OpenAICompatibleClient:
-    """标准 OpenAI-Compatible Chat Completions 客户端（DeepSeek/Qwen/OpenAI/硅基流动/Ollama）。"""
+    """多协议统一 LLM 客户端（OpenAI 兼容 / Anthropic 原生 / Google Gemini 原生）。"""
 
     def __init__(self, config: AIProviderConfig) -> None:
         self.config = config
+        self.protocol = infer_protocol(config.provider_name, config.base_url, config.protocol)
 
-    async def chat_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
-        assert_no_raw_sequences({"system": system_prompt, "user": user_prompt})
-        endpoint = self.config.base_url.rstrip("/") + "/chat/completions"
-        headers = {"Content-Type": "application/json"}
-        if self.config.api_key:
-            headers["Authorization"] = f"Bearer {self.config.api_key}"
+    async def chat_text(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        *,
+        expect_json: bool = False,
+        timeout: float = 60.0,
+    ) -> str:
+        """发送多轮消息并返回纯文本响应，发送前强制执行原始生物序列隐私护栏。"""
+        assert_no_raw_sequences({"system": system_prompt, "messages": messages})
+        if self.protocol == "anthropic":
+            return await self._call_anthropic(system_prompt, messages, timeout=timeout)
+        if self.protocol == "gemini":
+            return await self._call_gemini_native(system_prompt, messages, expect_json=expect_json, timeout=timeout)
+        return await self._call_openai_compatible(system_prompt, messages, expect_json=expect_json, timeout=timeout)
 
-        body = {
+    async def _call_openai_compatible(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        *,
+        expect_json: bool,
+        timeout: float,
+    ) -> str:
+        base = self.config.base_url.rstrip("/")
+        endpoint = base if base.endswith("/chat/completions") else f"{base}/chat/completions"
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        if self.config.api_key.strip():
+            headers["Authorization"] = f"Bearer {self.config.api_key.strip()}"
+        if "openrouter.ai" in base.lower():
+            headers["HTTP-Referer"] = "https://genekin.local"
+            headers["X-Title"] = "GeneKin"
+
+        full_messages = [{"role": "system", "content": system_prompt}, *messages]
+        body: dict[str, Any] = {
             "model": self.config.model,
-            "temperature": self.config.temperature,
-            "response_format": {"type": "json_object"},
+            "messages": full_messages,
+        }
+        # 部分推理模型（o1/o3/o4/deepseek-reasoner）不支持 temperature 或 json_object
+        low_model = self.config.model.lower()
+        if not any(tag in low_model for tag in ("o1-", "o3-", "o4-", "reasoner")):
+            body["temperature"] = self.config.temperature
+        if expect_json and "reasoner" not in low_model:
+            body["response_format"] = {"type": "json_object"}
+
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(endpoint, headers=headers, json=body)
+            if resp.status_code == 400 and "response_format" in body:
+                body.pop("response_format", None)
+                resp = await client.post(endpoint, headers=headers, json=body)
+            resp.raise_for_status()
+            data = resp.json()
+        content = data["choices"][0]["message"].get("content", "")
+        if isinstance(content, list):
+            content = "".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
+            )
+        return str(content)
+
+    async def _call_anthropic(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        *,
+        timeout: float,
+    ) -> str:
+        base = self.config.base_url.rstrip("/")
+        endpoint = base if base.endswith("/messages") else f"{base}/messages"
+        headers = {
+            "Content-Type": "application/json",
+            "x-api-key": self.config.api_key.strip(),
+            "anthropic-version": "2023-06-01",
+        }
+        body: dict[str, Any] = {
+            "model": self.config.model,
+            "max_tokens": 2048,
+            "temperature": min(1.0, self.config.temperature),
+            "system": system_prompt,
             "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
+                {"role": m["role"], "content": m["content"]}
+                for m in messages
+                if m.get("role") in ("user", "assistant")
             ],
         }
-        async with httpx.AsyncClient(timeout=45.0) as client:
+        async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.post(endpoint, headers=headers, json=body)
             resp.raise_for_status()
             data = resp.json()
-        content = data["choices"][0]["message"]["content"]
-        return json.loads(content)
+        blocks = data.get("content", [])
+        return "".join(
+            str(b.get("text", ""))
+            for b in blocks
+            if isinstance(b, dict) and b.get("type") == "text"
+        )
+
+    async def _call_gemini_native(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        *,
+        expect_json: bool,
+        timeout: float,
+    ) -> str:
+        base = self.config.base_url.rstrip("/")
+        model_id = self.config.model.strip()
+        if model_id.startswith("models/"):
+            model_id = model_id[len("models/") :]
+        endpoint = f"{base}/models/{model_id}:generateContent"
+        params = {"key": self.config.api_key.strip()} if self.config.api_key.strip() else {}
+        contents = [
+            {
+                "role": "model" if m.get("role") == "assistant" else "user",
+                "parts": [{"text": m.get("content", "")}],
+            }
+            for m in messages
+        ]
+        gen_cfg: dict[str, Any] = {"temperature": self.config.temperature}
+        if expect_json:
+            gen_cfg["responseMimeType"] = "application/json"
+        body: dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": gen_cfg,
+        }
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(endpoint, params=params, json=body)
+            resp.raise_for_status()
+            data = resp.json()
+        candidates = data.get("candidates", [])
+        if not candidates:
+            return ""
+        parts = candidates[0].get("content", {}).get("parts", [])
+        return "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+
+    async def chat_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
+        raw = await self.chat_text(
+            system_prompt,
+            [{"role": "user", "content": user_prompt}],
+            expect_json=True,
+        )
+        return _extract_json_object(raw)
+
+
+async def test_provider_connection(provider: AIProviderConfig) -> AITestConnectionResponse:
+    """发送极简无数据探活请求验证供应商 Base URL、模型名与 API Key 是否可用。"""
+    t0 = time.perf_counter()
+    protocol = infer_protocol(provider.provider_name, provider.base_url, provider.protocol)
+    if not provider_has_credentials(provider):
+        return AITestConnectionResponse(
+            ok=False,
+            provider_name=provider.provider_name,
+            protocol=protocol,
+            model=provider.model,
+            latency_ms=0,
+            message="未填写 API Key（本地 Ollama 除外）。",
+        )
+    try:
+        client = OpenAICompatibleClient(provider)
+        reply = await client.chat_text(
+            "You are a connectivity test assistant. Reply with 'OK' in one word.",
+            [{"role": "user", "content": "ping"}],
+            expect_json=False,
+            timeout=20.0,
+        )
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        preview = reply.strip()[:80]
+        return AITestConnectionResponse(
+            ok=True,
+            provider_name=provider.provider_name,
+            protocol=protocol,
+            model=provider.model,
+            latency_ms=latency_ms,
+            message="连接成功",
+            reply_preview=preview,
+        )
+    except httpx.HTTPStatusError as exc:
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        detail = exc.response.text[:180].strip() if exc.response is not None else str(exc)
+        return AITestConnectionResponse(
+            ok=False,
+            provider_name=provider.provider_name,
+            protocol=protocol,
+            model=provider.model,
+            latency_ms=latency_ms,
+            message=f"HTTP {exc.response.status_code}: {detail}",
+        )
+    except Exception as exc:  # noqa: BLE001
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        return AITestConnectionResponse(
+            ok=False,
+            provider_name=provider.provider_name,
+            protocol=protocol,
+            model=provider.model,
+            latency_ms=latency_ms,
+            message=str(exc)[:220],
+        )
+
+
+def _extract_model_option(item: Any) -> AIModelOption | None:
+    """从单条 /models JSON 对象中分离提取真实调用 ID 与展示名（对齐 Magpie fetchPage）。"""
+    if isinstance(item, str):
+        mid = normalize_model_id(item)
+        return AIModelOption(id=mid, name=mid) if mid else None
+    if not isinstance(item, dict):
+        return None
+    raw_id = item.get("id") or item.get("model") or item.get("name") or ""
+    mid = normalize_model_id(str(raw_id))
+    if not mid:
+        return None
+    # 展示名优先取显式 display_name / displayName，其次在 id 存在时取 name
+    raw_name = (
+        item.get("display_name")
+        or item.get("displayName")
+        or (item.get("name") if item.get("id") else "")
+        or ""
+    )
+    name = str(raw_name).strip()
+    if name.startswith("models/"):
+        name = name[len("models/") :].strip()
+    return AIModelOption(id=mid, name=name or mid)
+
+
+def _append_query_param(url: str, key: str, value: str) -> str:
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}{key}={value}"
+
+
+async def _fetch_gemini_native_models(
+    client: httpx.AsyncClient,
+    url: str,
+    api_key: str,
+) -> list[AIModelOption]:
+    """参考 Magpie catalog.FetchGemini：使用 x-goog-api-key 与 pageToken 分页拉取 Gemini 模型。"""
+    headers = {"Accept": "application/json", "User-Agent": "GeneKin"}
+    if api_key:
+        headers["x-goog-api-key"] = api_key
+
+    collected: list[AIModelOption] = []
+    next_token = ""
+    for _ in range(10):
+        page_url = _append_query_param(url, "pageToken", next_token) if next_token else url
+        resp = await client.get(page_url, headers=headers)
+        resp.raise_for_status()
+        data = resp.json()
+        if not isinstance(data, dict):
+            break
+        for item in data.get("models") or []:
+            if not isinstance(item, dict):
+                continue
+            methods = item.get("supportedGenerationMethods") or []
+            if methods and "generateContent" not in methods:
+                continue
+            mid = normalize_model_id(str(item.get("name") or item.get("id") or ""))
+            if not mid:
+                continue
+            disp = str(item.get("displayName") or item.get("display_name") or "").strip() or mid
+            collected.append(AIModelOption(id=mid, name=disp))
+        token = str(data.get("nextPageToken") or "").strip()
+        if not token or token == next_token:
+            break
+        next_token = token
+    return collected
+
+
+async def _fetch_paged_models(
+    client: httpx.AsyncClient,
+    url: str,
+    mode: str,
+    api_key: str,
+    base_url: str,
+) -> list[AIModelOption]:
+    """参考 Magpie catalog.Paged / fetchPage：双鉴权头兼容、自动降级与 has_more/last_id 分页。"""
+    base_headers = {"Accept": "application/json", "User-Agent": "GeneKin"}
+    if "openrouter.ai" in base_url.lower():
+        base_headers["HTTP-Referer"] = "https://genekin.local"
+        base_headers["X-Title"] = "GeneKin"
+
+    if mode == "anthropic":
+        header_attempts: list[dict[str, str]] = [
+            {
+                **base_headers,
+                **({"x-api-key": api_key} if api_key else {}),
+                "anthropic-version": "2023-06-01",
+            },
+        ]
+        if api_key:
+            header_attempts.append({**base_headers, "Authorization": f"Bearer {api_key}"})
+    else:
+        header_attempts = [
+            {**base_headers, **({"Authorization": f"Bearer {api_key}"} if api_key else {})},
+        ]
+        if api_key:
+            header_attempts.append(
+                {**base_headers, "x-api-key": api_key, "anthropic-version": "2023-06-01"}
+            )
+
+    collected: list[AIModelOption] = []
+    after_id = ""
+    active_headers = header_attempts[0]
+
+    for page_idx in range(10):
+        page_url = _append_query_param(url, "after_id", after_id) if after_id else url
+        resp = await client.get(page_url, headers=active_headers)
+        if page_idx == 0 and resp.status_code in (401, 403) and len(header_attempts) > 1:
+            active_headers = header_attempts[1]
+            resp = await client.get(page_url, headers=active_headers)
+        resp.raise_for_status()
+        data = resp.json()
+
+        raw_list: list[Any]
+        if isinstance(data, dict):
+            raw_list = data.get("data") or data.get("models") or []
+        elif isinstance(data, list):
+            raw_list = data
+        else:
+            break
+
+        for item in raw_list:
+            opt = _extract_model_option(item)
+            if opt is not None:
+                collected.append(opt)
+
+        if not isinstance(data, dict) or not data.get("has_more"):
+            break
+        last_id = str(data.get("last_id") or "").strip()
+        if not last_id or last_id == after_id:
+            break
+        after_id = last_id
+
+    return collected
+
+
+async def fetch_provider_models(provider: AIProviderConfig) -> AIModelListResponse:
+    """自动拉取目标 AI 供应商实时可用模型（Magpie 风格多端点探测 + 分页 + models.dev 规范命名）。"""
+    pid = provider.provider_name.strip().lower()
+    preset = get_provider_preset(pid)
+    recommended = list(preset.recommended_models) if preset else []
+    protocol = infer_protocol(pid, provider.base_url, provider.protocol)
+    fallback_default = normalize_model_id(provider.model) or (preset.default_model if preset else "")
+
+    catalog = await load_models_dev_catalog(allow_network=True)
+    catalog_index = build_catalog_index(catalog, pid)
+    catalog_models = get_catalog_models_for_provider(catalog, pid)
+
+    preset_items = enrich_and_sort_models(
+        [AIModelOption(id=m, name=m) for m in recommended],
+        recommended=recommended,
+        catalog_index=catalog_index,
+        filter_non_chat=False,
+    )
+    fallback_items = catalog_models if catalog_models else preset_items
+    fallback_source = "catalog_sync" if catalog_models else "preset_fallback"
+    fallback_ids = [m.id for m in fallback_items]
+    resolved_fallback_default = (
+        fallback_default if fallback_default in fallback_ids else (fallback_ids[0] if fallback_ids else fallback_default)
+    )
+
+    if not provider_has_credentials(provider):
+        msg = (
+            "填写 API Key 后将从供应商接口实时拉取；当前展示 models.dev 最新官方目录。"
+            if catalog_models
+            else "填写 API Key 后将自动从供应商接口拉取最新可用模型。"
+        )
+        return AIModelListResponse(
+            ok=False,
+            provider_name=pid,
+            protocol=protocol,
+            source=fallback_source,
+            models=fallback_ids,
+            model_items=fallback_items,
+            default_model=resolved_fallback_default,
+            message=msg,
+        )
+
+    api_key = provider.api_key.strip()
+    candidates = build_model_list_candidates(provider.base_url, protocol, pid)
+    fetched_raw: list[AIModelOption] = []
+    last_http_error: httpx.HTTPStatusError | None = None
+    last_error: Exception | None = None
+
+    try:
+        async with httpx.AsyncClient(timeout=18.0, follow_redirects=True) as client:
+            for cand_url, mode in candidates:
+                try:
+                    if mode == "gemini_native":
+                        items = await _fetch_gemini_native_models(client, cand_url, api_key)
+                    elif mode == "ollama":
+                        resp = await client.get(cand_url, headers={"Accept": "application/json"})
+                        resp.raise_for_status()
+                        data = resp.json()
+                        items = []
+                        for row in (data.get("models") if isinstance(data, dict) else []) or []:
+                            opt = _extract_model_option(row)
+                            if opt is not None:
+                                items.append(opt)
+                    else:
+                        items = await _fetch_paged_models(client, cand_url, mode, api_key, provider.base_url)
+                    if items:
+                        fetched_raw = items
+                        break
+                except httpx.HTTPStatusError as exc:
+                    last_http_error = exc
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    last_error = exc
+                    continue
+
+        ordered_items = enrich_and_sort_models(
+            fetched_raw,
+            recommended=recommended,
+            catalog_index=catalog_index,
+            filter_non_chat=True,
+        )
+        if not ordered_items:
+            if last_http_error is not None:
+                raise last_http_error
+            if last_error is not None:
+                raise last_error
+            return AIModelListResponse(
+                ok=False,
+                provider_name=pid,
+                protocol=protocol,
+                source=fallback_source,
+                models=fallback_ids,
+                model_items=fallback_items,
+                default_model=resolved_fallback_default,
+                message="接口未返回模型列表，已回退最新参考目录。",
+            )
+
+        ordered_ids = [m.id for m in ordered_items]
+        chosen_default = fallback_default if fallback_default in ordered_ids else ordered_ids[0]
+        return AIModelListResponse(
+            ok=True,
+            provider_name=pid,
+            protocol=protocol,
+            source="live_api",
+            models=ordered_ids,
+            model_items=ordered_items,
+            default_model=chosen_default,
+            message=f"已实时获取 {len(ordered_ids)} 个可用对话模型",
+        )
+    except httpx.HTTPStatusError as exc:
+        detail = exc.response.text[:140].strip() if exc.response is not None else str(exc)
+        return AIModelListResponse(
+            ok=False,
+            provider_name=pid,
+            protocol=protocol,
+            source=fallback_source,
+            models=fallback_ids,
+            model_items=fallback_items,
+            default_model=resolved_fallback_default,
+            message=f"拉取模型失败（HTTP {exc.response.status_code}：{detail}），已显示最新参考目录。",
+        )
+    except Exception as exc:  # noqa: BLE001
+        return AIModelListResponse(
+            ok=False,
+            provider_name=pid,
+            protocol=protocol,
+            source=fallback_source,
+            models=fallback_ids,
+            model_items=fallback_items,
+            default_model=resolved_fallback_default,
+            message=f"拉取模型失败（{str(exc)[:140]}），已显示最新参考目录。",
+        )
 
 
 def _offline_deterministic_interpret(
@@ -408,7 +899,7 @@ async def interpret_with_ai(
     """优先调用配置的 OpenAI-Compatible 模型，未填 Key 时自动回退本地零幻觉解读，并支持自然语言控图。"""
     tool_actions = _infer_plot_actions(request.question)
     provider = request.provider
-    if provider is None or (not provider.api_key and "localhost" not in provider.base_url and "127.0.0.1" not in provider.base_url):
+    if not provider_has_credentials(provider):
         resp = _offline_deterministic_interpret(context, request.language)
         resp.tool_actions = tool_actions
         if tool_actions:

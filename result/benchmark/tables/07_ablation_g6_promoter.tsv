@@ -1,0 +1,7 @@
+run_id	species	family	promoters_n	total_bp	empirical_gc_pct	masked_low_complexity_bp	masked_bp_pct	raw_cis_hits	g6_masked_cis_hits	spurious_hits_removed	spurious_removed_pct	box4_expected_bg_vs_uniform50_fold	gbox_expected_bg_vs_uniform50_fold
+at_wrky	Arabidopsis thaliana	WRKY	72	144000	31.12	35564	24.7	1586	1145	441	27.81	6.83	0.28
+sl_wrky	Solanum lycopersicum	WRKY	79	158000	25.96	37911	23.99	1486	969	517	34.79	10.55	0.16
+sl_nac	Solanum lycopersicum	NAC	95	188292	26.69	47679	25.32	1638	1093	545	33.27	9.93	0.17
+pp_wrky	Prunus persica	WRKY	58	116000	34.16	28725	24.76	1286	911	375	29.16	5.21	0.38
+pp_nac	Prunus persica	NAC	112	224000	35.56	54896	24.51	2250	1609	641	28.49	4.58	0.42
+os_nac	Oryza sativa	NAC	97	194000	40.8	49305	25.41	2168	1465	703	32.43	2.76	0.62

@@ -1,0 +1,6 @@
+strategy	gold_truth_count	predicted_count	tp	fp	fn	precision	recall	f1_score
+Raw HMMER (E < 1e-1, no GA, no cov)	72	73	72	1	0	0.9863	1.0	0.9931
+Loose HMMER (E < 1e-2, no GA, no cov)	72	73	72	1	0	0.9863	1.0	0.9931
+Standard HMMER (E < 1e-5, no GA, no cov)	72	72	72	0	0	1.0	1.0	1.0
+HMMER Gathering (--cut_ga, no cov)	72	72	72	0	0	1.0	1.0	1.0
+GeneKin G2 (--cut_ga + cov >= 0.50)	72	72	72	0	0	1.0	1.0	1.0

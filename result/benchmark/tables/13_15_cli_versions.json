@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-20 17:04",
+  "genekin_version": "0.7.0",
+  "pyhmmer_version": "0.12.3",
+  "hmmsearch_cli": "/opt/homebrew/bin/hmmsearch",
+  "hmmsearch_version": "# HMMER 3.4 (Aug 2023); http://hmmer.org/",
+  "yn00_cli": "/Users/lixiang/miniforge3/envs/cbf_phylo/bin/yn00",
+  "yn00_version": "YN00 in paml version 4.10.10, 29 Jan 2026",
+  "mafft_cli": "/opt/homebrew/bin/mafft",
+  "mafft_version": "v7.526 (2024/Apr/26)",
+  "fasttree_cli": "/opt/homebrew/bin/FastTree",
+  "fasttree_version": "Detailed usage for FastTree 2.1.11 Double precision (No SSE3), OpenMP (10 threads):",
+  "diamond_cli": "/opt/homebrew/bin/diamond",
+  "diamond_version": "diamond version 2.2.8"
+}

@@ -23,6 +23,8 @@ build/
 node_modules/
 apps/desktop/dist/
 apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/resources/*
+!apps/desktop/src-tauri/resources/.gitkeep
 *.log
 npm-debug.log*
 
@@ -55,3 +57,10 @@ tmp/
 *.key
 *.pem
 secrets/
+
+# Local Manuscript Drafts & Heavy Benchmark Outputs (keep result/benchmark/tables/ tracked)
+manuscript/
+journal.md
+result/benchmark/projects/
+result/benchmark/figures/
+result/benchmark/reports/

@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { Download, FolderOpen, Layers, Play } from "lucide-react";
 import type { GeneKinApiClient } from "../api/client";
+import { getDict, type UiLang } from "../i18n";
+import type { PlotExportFormat } from "../types/contracts";
 
 interface PangenomePanelProps {
+  lang: UiLang;
   api: GeneKinApiClient;
   projectId: string | null;
   familyName: string;
+  initialDir?: string;
   onFinished?: () => Promise<void>;
 }
 
@@ -21,7 +25,8 @@ interface PanGeneRow {
   copy_numbers: Record<string, number>;
 }
 
-export function PangenomePanel({ api, projectId, familyName, onFinished }: PangenomePanelProps) {
+export function PangenomePanel({ lang, api, projectId, familyName, initialDir, onFinished }: PangenomePanelProps) {
+  const t = getDict(lang);
   const [preset, setPreset] = useState<{
     paper: string;
     bioproject: string;
@@ -29,7 +34,7 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
     default_local_dir: string;
     staged_assembly_count: number;
   } | null>(null);
-  const [inputDir, setInputDir] = useState("");
+  const [inputDir, setInputDir] = useState(initialDir ?? "");
   const [mode, setMode] = useState<"assemblies" | "proteomes">("assemblies");
   const [running, setRunning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,11 +42,17 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
   const [hoverCell, setHoverCell] = useState<string>("");
 
   useEffect(() => {
+    if (initialDir) {
+      setInputDir(initialDir);
+    }
+  }, [initialDir]);
+
+  useEffect(() => {
     void api.getPangenomePresets().then((p) => {
       setPreset(p);
-      setInputDir((prev) => prev || p.default_local_dir);
+      setInputDir((prev) => prev || initialDir || p.default_local_dir);
     });
-  }, [api]);
+  }, [api, initialDir]);
 
   useEffect(() => {
     if (!projectId) {
@@ -78,7 +89,7 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
     }
   };
 
-  const handleExport = async (fmt: "pdf" | "svg" | "png") => {
+  const handleExport = async (fmt: PlotExportFormat) => {
     if (!projectId) return;
     const blob = await api.downloadPangenomeExport(projectId, fmt);
     const url = URL.createObjectURL(blob);
@@ -111,24 +122,25 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
           <div>
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
               <Layers size={15} style={{ color: "var(--accent)" }} />
-              泛基因家族 PAV / CNV / Heaps 开放度分析（V2）
+              {t.panTitle}
             </h2>
             {preset && (
               <p className="mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-                内置基准：{preset.paper}（{preset.bioproject}，清单 {preset.total_manifest_accessions} 品系，本机已就绪{" "}
-                <strong className="tabular-nums">{preset.staged_assembly_count}</strong> 份组装）
+                {t.panBenchmarkPrefix}{preset.paper} ({preset.bioproject}, {t.panManifestLabel}{" "}
+                {preset.total_manifest_accessions} {t.panAccessionsUnit}, {t.panStagedPrefix}{" "}
+                <strong className="tabular-nums">{preset.staged_assembly_count}</strong> {t.panStagedSuffix})
               </p>
             )}
           </div>
           {ready && (
             <div className="flex items-center gap-1.5">
-              {(["pdf", "svg", "png"] as const).map((fmt) => (
+              {(["pdf", "svg", "png", "pptx"] as const).map((fmt) => (
                 <button
                   key={fmt}
                   type="button"
                   onClick={() => void handleExport(fmt)}
                   className="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-white"
-                  style={{ backgroundColor: "var(--accent)" }}
+                  style={{ backgroundColor: fmt === "pptx" ? "#B45309" : "var(--accent)" }}
                 >
                   <Download size={12} />
                   {fmt.toUpperCase()}
@@ -144,21 +156,21 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
             onChange={(e) => setMode(e.target.value as "assemblies" | "proteomes")}
             className="rounded-lg px-2.5 py-1.5 surface-card"
           >
-            <option value="assemblies">裸 DNA 组装直扫 (tblastn，零 GFF 依赖)</option>
-            <option value="proteomes">多品系蛋白库批量 (pyhmmer + BLASTP)</option>
+            <option value="assemblies">{t.panModeAssemblies}</option>
+            <option value="proteomes">{t.panModeProteomes}</option>
           </select>
           <div className="flex min-w-[260px] flex-1 items-center gap-1">
             <input
               value={inputDir}
               onChange={(e) => setInputDir(e.target.value)}
-              placeholder="包含多品系 .fna 或 .faa 的本地目录路径"
+              placeholder={t.panDirPlaceholder}
               className="min-w-0 flex-1 rounded-lg px-2.5 py-1.5 surface-card"
             />
             <button
               type="button"
               onClick={() => void pickDirectory()}
               className="rounded-lg px-2 py-1.5 surface-card hover:opacity-80"
-              title="选择本地多品系基因组目录"
+              title={t.panPickDirTitle}
             >
               <FolderOpen size={14} />
             </button>
@@ -171,7 +183,7 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
             style={{ backgroundColor: "var(--accent)" }}
           >
             <Play size={13} />
-            {running ? "跨品系扫描中..." : "运行泛基因家族扫描"}
+            {running ? t.panRunningBtn : t.panRunBtn}
           </button>
         </div>
 
@@ -187,11 +199,11 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
           <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             {(
               [
-                ["Core 核心", pavClasses.Core ?? 0],
-                ["Dispensable 可变", (pavClasses.Dispensable ?? 0) + (pavClasses["Soft-core"] ?? 0)],
-                ["Private 私有", pavClasses.Private ?? 0],
+                [t.panCoreLabel, pavClasses.Core ?? 0],
+                [t.panDispensableLabel, (pavClasses.Dispensable ?? 0) + (pavClasses["Soft-core"] ?? 0)],
+                [t.panPrivateLabel, pavClasses.Private ?? 0],
                 ["Heaps α", heaps.alpha ?? 0],
-                ["移码/内部终止候选", stopAlleles.length],
+                [t.panStopLabel, stopAlleles.length],
               ] as const
             ).map(([label, val]) => (
               <div key={label} className="rounded-xl p-3 surface-card">
@@ -206,10 +218,10 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
           <div className="rounded-xl p-4 surface-card space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold">
-                跨品系 PAV / 拷贝数热图（n = {accessions.length} 份品系 × {genes.length} 个成员）
+                {t.panHeatmapTitle} (n = {accessions.length} {t.panAccessionsShort} × {genes.length} {t.membersUnit})
               </span>
               <span className="tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                {hoverCell || "悬浮色块查看品系拷贝数与移码风险"}
+                {hoverCell || t.panHoverHint}
               </span>
             </div>
 
@@ -239,7 +251,7 @@ export function PangenomePanel({ api, projectId, familyName, onFinished }: Pange
                             <div
                               onMouseEnter={() =>
                                 setHoverCell(
-                                  `${g.gene_id} @ ${acc.split("_GCA")[0]}: CN=${cn}${hasStop ? " (含内部终止/疑似假基因)" : ""}`
+                                  `${g.gene_id} @ ${acc.split("_GCA")[0]}: CN=${cn}${hasStop ? t.panInternalStopTag : ""}`
                                 )
                               }
                               className="mx-auto flex h-4 w-9 items-center justify-center rounded text-[10px] font-semibold"

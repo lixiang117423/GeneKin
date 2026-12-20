@@ -1,0 +1,2631 @@
+{
+  "species_name": "Arabidopsis thaliana",
+  "family_name": "WRKY",
+  "scan_engine": "NCBI BLAST+ tblastn (DNA-level reference-guided pangenome annotation)",
+  "accessions": [
+    "Areeiro-1.22006_GCA_965601265",
+    "Col-0.6909_GCA_965601315",
+    "IP-Gra-0.9543_GCA_965601115",
+    "KBS-Mac-74.1741_GCA_965601085",
+    "Lerik1-4.9075_GCA_965601235",
+    "Nyl-7.6069_GCA_965601105",
+    "Qar-8a.9764_GCA_965601195",
+    "Sha.10015_GCA_965601045",
+    "Tnz-1.10024_GCA_965601155",
+    "TueWa1-2.10002_GCA_965601215"
+  ],
+  "accession_totals": {
+    "Areeiro-1.22006_GCA_965601265": 70,
+    "Col-0.6909_GCA_965601315": 72,
+    "IP-Gra-0.9543_GCA_965601115": 71,
+    "KBS-Mac-74.1741_GCA_965601085": 72,
+    "Lerik1-4.9075_GCA_965601235": 72,
+    "Nyl-7.6069_GCA_965601105": 71,
+    "Qar-8a.9764_GCA_965601195": 72,
+    "Sha.10015_GCA_965601045": 71,
+    "Tnz-1.10024_GCA_965601155": 72,
+    "TueWa1-2.10002_GCA_965601215": 71
+  },
+  "pav_classes": {
+    "Core": 68,
+    "Soft-core": 2,
+    "Dispensable": 2,
+    "Private": 0,
+    "Absent": 0
+  },
+  "heaps": {
+    "curve": [
+      {
+        "n_genomes": 1,
+        "pan_mean": 70.9,
+        "pan_sd": 0.3,
+        "core_mean": 70.9,
+        "core_sd": 0.3
+      },
+      {
+        "n_genomes": 2,
+        "pan_mean": 71.38,
+        "pan_sd": 0.48,
+        "core_mean": 70.25,
+        "core_sd": 0.97
+      },
+      {
+        "n_genomes": 3,
+        "pan_mean": 71.5,
+        "pan_sd": 0.5,
+        "core_mean": 69.95,
+        "core_sd": 1.07
+      },
+      {
+        "n_genomes": 4,
+        "pan_mean": 71.7,
+        "pan_sd": 0.46,
+        "core_mean": 69.42,
+        "core_sd": 1.09
+      },
+      {
+        "n_genomes": 5,
+        "pan_mean": 71.85,
+        "pan_sd": 0.36,
+        "core_mean": 69.05,
+        "core_sd": 0.92
+      },
+      {
+        "n_genomes": 6,
+        "pan_mean": 71.92,
+        "pan_sd": 0.26,
+        "core_mean": 68.78,
+        "core_sd": 0.79
+      },
+      {
+        "n_genomes": 7,
+        "pan_mean": 71.97,
+        "pan_sd": 0.16,
+        "core_mean": 68.6,
+        "core_sd": 0.62
+      },
+      {
+        "n_genomes": 8,
+        "pan_mean": 72,
+        "pan_sd": 0.0,
+        "core_mean": 68.47,
+        "core_sd": 0.5
+      },
+      {
+        "n_genomes": 9,
+        "pan_mean": 72,
+        "pan_sd": 0.0,
+        "core_mean": 68.25,
+        "core_sd": 0.43
+      },
+      {
+        "n_genomes": 10,
+        "pan_mean": 72,
+        "pan_sd": 0.0,
+        "core_mean": 68,
+        "core_sd": 0.0
+      }
+    ],
+    "kappa": 70.98,
+    "alpha": 0.0068,
+    "openness": "closed_or_conserved"
+  },
+  "genes": [
+    {
+      "gene_id": "AtWRKY1",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY10",
+      "pav_class": "Dispensable",
+      "present_accessions": 2,
+      "total_accessions": 10,
+      "presence_pct": 20.0,
+      "min_cn": 0,
+      "max_cn": 1,
+      "mean_cn": 0.2,
+      "has_cnv": true,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 0,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 0,
+        "Lerik1-4.9075_GCA_965601235": 0,
+        "Nyl-7.6069_GCA_965601105": 0,
+        "Qar-8a.9764_GCA_965601195": 0,
+        "Sha.10015_GCA_965601045": 0,
+        "Tnz-1.10024_GCA_965601155": 0,
+        "TueWa1-2.10002_GCA_965601215": 0
+      }
+    },
+    {
+      "gene_id": "AtWRKY11",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "IP-Gra-0.9543_GCA_965601115",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY12",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY13",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY14",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY15",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY16",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY17",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY18",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY19",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY2",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY20",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY21",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY22",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY23",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY24",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY25",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY26",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY27",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY28",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY29",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Tnz-1.10024_GCA_965601155"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY3",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY30",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY31",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY32",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY33",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY34",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY35",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "Lerik1-4.9075_GCA_965601235",
+        "Qar-8a.9764_GCA_965601195"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY36",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Sha.10015_GCA_965601045"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY37",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY38",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY39",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY4",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY40",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY41",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY42",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY43",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY44",
+      "pav_class": "Soft-core",
+      "present_accessions": 9,
+      "total_accessions": 10,
+      "presence_pct": 90.0,
+      "min_cn": 0,
+      "max_cn": 1,
+      "mean_cn": 0.9,
+      "has_cnv": true,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 0,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY45",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY46",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Qar-8a.9764_GCA_965601195",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY47",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY48",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY49",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY5",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY50",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY51",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY52",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY53",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY54",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Nyl-7.6069_GCA_965601105"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY55",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY56",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Nyl-7.6069_GCA_965601105"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY57",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY58",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY59",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Qar-8a.9764_GCA_965601195"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY6",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY60",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY61",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY62",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY63",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY64",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "IP-Gra-0.9543_GCA_965601115"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY65",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Tnz-1.10024_GCA_965601155"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY66",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 2,
+      "mean_cn": 1.6,
+      "has_cnv": true,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 2,
+        "IP-Gra-0.9543_GCA_965601115": 2,
+        "KBS-Mac-74.1741_GCA_965601085": 2,
+        "Lerik1-4.9075_GCA_965601235": 2,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 2,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 2,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY67",
+      "pav_class": "Soft-core",
+      "present_accessions": 9,
+      "total_accessions": 10,
+      "presence_pct": 90.0,
+      "min_cn": 0,
+      "max_cn": 1,
+      "mean_cn": 0.9,
+      "has_cnv": true,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Tnz-1.10024_GCA_965601155"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 0,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY68",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY69",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY7",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY70",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY71",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY72",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY8",
+      "pav_class": "Core",
+      "present_accessions": 10,
+      "total_accessions": 10,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 1,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 1,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    },
+    {
+      "gene_id": "AtWRKY9",
+      "pav_class": "Dispensable",
+      "present_accessions": 8,
+      "total_accessions": 10,
+      "presence_pct": 80.0,
+      "min_cn": 0,
+      "max_cn": 1,
+      "mean_cn": 0.8,
+      "has_cnv": true,
+      "internal_stop_accessions": [
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ],
+      "copy_numbers": {
+        "Areeiro-1.22006_GCA_965601265": 0,
+        "Col-0.6909_GCA_965601315": 1,
+        "IP-Gra-0.9543_GCA_965601115": 0,
+        "KBS-Mac-74.1741_GCA_965601085": 1,
+        "Lerik1-4.9075_GCA_965601235": 1,
+        "Nyl-7.6069_GCA_965601105": 1,
+        "Qar-8a.9764_GCA_965601195": 1,
+        "Sha.10015_GCA_965601045": 1,
+        "Tnz-1.10024_GCA_965601155": 1,
+        "TueWa1-2.10002_GCA_965601215": 1
+      }
+    }
+  ],
+  "cnv_hotspots": [
+    {
+      "gene_id": "AtWRKY10",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "2/10"
+    },
+    {
+      "gene_id": "AtWRKY44",
+      "pav_class": "Soft-core",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "9/10"
+    },
+    {
+      "gene_id": "AtWRKY66",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "10/10"
+    },
+    {
+      "gene_id": "AtWRKY67",
+      "pav_class": "Soft-core",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "9/10"
+    },
+    {
+      "gene_id": "AtWRKY9",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "8/10"
+    }
+  ],
+  "stop_alleles": [
+    {
+      "gene_id": "AtWRKY11",
+      "accessions_with_internal_stop": [
+        "IP-Gra-0.9543_GCA_965601115",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY12",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY13",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY15",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY17",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY18",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY2",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY20",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY21",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY22",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY26",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY27",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY29",
+      "accessions_with_internal_stop": [
+        "Tnz-1.10024_GCA_965601155"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY3",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY30",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY32",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY34",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY35",
+      "accessions_with_internal_stop": [
+        "Col-0.6909_GCA_965601315",
+        "Lerik1-4.9075_GCA_965601235",
+        "Qar-8a.9764_GCA_965601195"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY36",
+      "accessions_with_internal_stop": [
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Sha.10015_GCA_965601045"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY38",
+      "accessions_with_internal_stop": [
+        "Col-0.6909_GCA_965601315"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY39",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY4",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY41",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY42",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY43",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    }
+  ]
+}

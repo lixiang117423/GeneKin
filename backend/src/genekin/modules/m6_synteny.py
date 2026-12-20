@@ -129,6 +129,88 @@ def _run_self_alignment(faa_path: Path, out_dir: Path) -> tuple[list[dict[str, A
     return list(best_pairs.values()), engine
 
 
+def _norm_chrom_key(raw: str, known_chroms: set[str]) -> str | None:
+    """将 GFF3 第 1 列染色体名归一化匹配到 M2 染色体集合（兼容 Chr1 与 1）。"""
+    c = raw.strip()
+    if c in known_chroms:
+        return c
+    stripped = c.removeprefix("Chr").removeprefix("chr").removeprefix("CHR")
+    if stripped in known_chroms:
+        return stripped
+    for prefix in ("Chr", "chr"):
+        if f"{prefix}{stripped}" in known_chroms:
+            return f"{prefix}{stripped}"
+    return None
+
+
+def _parse_gff3_chrom_lengths_and_density(
+    project: ProjectMetadata,
+    chrom_lengths: dict[str, int],
+    members: list[dict[str, Any]],
+    window_bp: int = 1_000_000,
+) -> tuple[dict[str, int], dict[str, list[int]], str]:
+    """优先从 GFF3 读取真实染色体物理长度（##sequence-region 与全量 gene 坐标）并计算每 1 Mb 基因密度。"""
+    known = set(chrom_lengths.keys())
+    true_lengths = dict(chrom_lengths)
+    gff_positions: dict[str, list[int]] = {c: [] for c in chrom_lengths}
+
+    gff_asset = next((a for a in project.assets if a.role == "gff3"), None)
+    if gff_asset is not None:
+        gff_path = Path(gff_asset.path).expanduser()
+        if gff_path.is_file():
+            with gff_path.open("r", encoding="utf-8", errors="ignore") as fh:
+                for line in fh:
+                    if not line:
+                        continue
+                    if line.startswith("##sequence-region"):
+                        parts = line.split()
+                        if len(parts) >= 4:
+                            ck = _norm_chrom_key(parts[1], known)
+                            if ck is not None:
+                                try:
+                                    true_lengths[ck] = max(true_lengths[ck], int(parts[3]))
+                                except ValueError:
+                                    pass
+                        continue
+                    if line.startswith("#"):
+                        continue
+                    cols = line.split("\t")
+                    if len(cols) < 5 or cols[2] != "gene":
+                        continue
+                    ck = _norm_chrom_key(cols[0], known)
+                    if ck is None:
+                        continue
+                    try:
+                        pos_s = int(cols[3])
+                        pos_e = int(cols[4])
+                    except ValueError:
+                        continue
+                    if pos_e > true_lengths[ck]:
+                        true_lengths[ck] = pos_e
+                    gff_positions[ck].append(pos_s)
+
+    bins: dict[str, list[int]] = {}
+    for chrom, clen in true_lengths.items():
+        n_bins = max(4, (max(1, clen) + window_bp - 1) // window_bp)
+        bins[chrom] = [0] * n_bins
+
+    total_gff_genes = sum(len(v) for v in gff_positions.values())
+    if total_gff_genes > 0:
+        for chrom, positions in gff_positions.items():
+            arr = bins[chrom]
+            n_b = len(arr)
+            for pos in positions:
+                arr[min(n_b - 1, max(0, pos // window_bp))] += 1
+        return true_lengths, bins, "gff3_gene_density"
+
+    for m in members:
+        ck = m.get("chrom")
+        if ck in bins:
+            b_idx = min(len(bins[ck]) - 1, max(0, int(m.get("start", 0)) // window_bp))
+            bins[ck][b_idx] += 1
+    return true_lengths, bins, "family_member_density"
+
+
 def run_m6_synteny(
     project: ProjectMetadata,
     out_dir: Path,
@@ -236,10 +318,17 @@ def run_m6_synteny(
                 f"{cp['chrom_b']}\t{cp['pos_b']}\t{cp['distance_bp']}\n"
             )
 
+    chrom_lengths, gene_density, density_source = _parse_gff3_chrom_lengths_and_density(
+        project, chrom_lengths, members
+    )
+
     plot_payload = {
         "species_name": project.species_name,
         "family_name": project.family_name,
         "chrom_lengths": chrom_lengths,
+        "gene_density": gene_density,
+        "density_window_bp": 1_000_000,
+        "density_source": density_source,
         "members": [
             {
                 "renamed_id": m["renamed_id"],

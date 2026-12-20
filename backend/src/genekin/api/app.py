@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import csv
 import json
+import os
+import sys
 import uuid
 from collections import defaultdict
 from pathlib import Path
@@ -15,11 +18,31 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from genekin import __version__
-from genekin.ai.client import assemble_grounded_context, interpret_with_ai
+from genekin.ai.catalog import set_catalog_cache_dir
+from genekin.ai.client import (
+    assemble_grounded_context,
+    fetch_provider_models,
+    interpret_with_ai,
+    test_provider_connection,
+)
+from genekin.ai.providers import AIProviderPreset, get_provider_preset, infer_protocol, list_provider_presets
+from genekin.ai.qa_engine import answer_analysis_question
 from genekin.config import Settings, get_settings
-from genekin.contracts.ai import AIInterpretRequest, AIInterpretResponse, AIProviderConfig
+from genekin.contracts.ai import (
+    AIChatRequest,
+    AIChatResponse,
+    AIInterpretRequest,
+    AIInterpretResponse,
+    AIModelListRequest,
+    AIModelListResponse,
+    AIProviderConfig,
+    AISettingsPublicView,
+    AISettingsUpdateRequest,
+    AITestConnectionRequest,
+    AITestConnectionResponse,
+)
 from genekin.contracts.pipeline import DAGRunStatus, PipelineEvent, StepId
-from genekin.contracts.plot import PlotSpec, build_default_plot_specs
+from genekin.contracts.plot import CanvasSpec, FigureType, PlotSpec, build_default_plot_specs
 from genekin.contracts.workspace import (
     FileChecksum,
     InputAsset,
@@ -28,11 +51,19 @@ from genekin.contracts.workspace import (
     ProjectSummary,
 )
 from genekin.engine.dag_runner import DAGRunner, STEP_SPECS, compute_file_hashes
-from genekin.engine.tool_detector import ToolInfo, detect_all_tools
+from genekin.engine.tool_detector import ToolInfo, detect_all_tools, get_bundled_bin_dir
 from genekin.exports import (
+    SlideFigureItem,
     build_manuscript_draft,
     export_apple_hig_html_report,
+    export_figure_to_pptx,
+    export_manuscript_bibtex,
+    export_manuscript_docx,
+    export_manuscript_html,
+    export_manuscript_latex,
+    export_manuscript_markdown,
     export_project_excel,
+    export_project_figures_deck_pptx,
     export_ro_crate_metadata,
 )
 from genekin.modules.pangenome import run_pangenome_analysis
@@ -40,7 +71,9 @@ from genekin.plotting import (
     render_composite_figure,
     render_kaks_figure,
     render_pangenome_figure,
+    render_phylo_figure,
     render_promoter_figure,
+    render_properties_figure,
     render_synteny_figure,
 )
 from genekin.storage.sqlite_store import SQLiteStore
@@ -64,6 +97,18 @@ class ManuscriptDraftRequest(BaseModel):
 
     language: str = Field(default="zh", pattern="^(zh|en)$")
     provider: AIProviderConfig | None = None
+
+
+class ManuscriptExportRequest(BaseModel):
+    """多格式论文初稿导出请求（Word .docx / Markdown .md / LaTeX .tex / HTML .html / BibTeX .bib）。"""
+
+    format: str = Field(default="docx", pattern="^(docx|md|tex|html|bib)$")
+    language: str = Field(default="zh", pattern="^(zh|en)$")
+    include_figures: bool = True
+    methods: str | None = None
+    results: str | None = None
+    bibtex: str | None = None
+    mode: str | None = None
 
 
 class PangenomeRunRequest(BaseModel):
@@ -100,10 +145,24 @@ class ConnectionHub:
             self._sockets[event.project_id].discard(ws)
 
 
+def _locate_examples_root() -> Path:
+    """定位内置示范数据集根目录（优先打包资源目录，其次开发态仓库 examples/）。"""
+    env_dir = os.environ.get("GENEKIN_EXAMPLES_DIR")
+    if env_dir:
+        p = Path(env_dir).expanduser()
+        if p.is_dir():
+            return p
+    exe = Path(sys.executable).resolve()
+    for parent in exe.parents[:4]:
+        cand = parent / "examples"
+        if cand.is_dir():
+            return cand
+    return Path(__file__).resolve().parents[4] / "examples"
+
+
 def _locate_demo_assets() -> list[InputAsset]:
-    """定位仓库内置的拟南芥 TAIR10 WRKY 公开示范集。"""
-    repo_root = Path(__file__).resolve().parents[4]
-    demo_dir = repo_root / "examples" / "atwrky_tair10"
+    """定位内置的拟南芥 TAIR10 WRKY 公开示范集。"""
+    demo_dir = _locate_examples_root() / "atwrky_tair10"
     assets: list[InputAsset] = []
     mappings = (
         ("protein_fasta", demo_dir / "AtWRKY_TAIR10_proteins.faa"),
@@ -129,6 +188,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """工厂函数构建 FastAPI 实例，便于测试隔离注入临时 data_dir。"""
     cfg = settings or get_settings()
     cfg.ensure_dirs()
+    set_catalog_cache_dir(cfg.data_dir / "cache")
     store = SQLiteStore(cfg.db_path)
     runner = DAGRunner(store)
     hub = ConnectionHub()
@@ -152,16 +212,98 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/health")
     async def health() -> dict[str, Any]:
+        bundled_bin = get_bundled_bin_dir()
+        runtime_mode = os.environ.get(
+            "GENEKIN_RUNTIME_MODE",
+            "bundled" if bundled_bin is not None else "dev",
+        )
         return {
             "status": "ok",
             "service": "genekin-backend",
             "version": __version__,
             "data_dir": str(cfg.data_dir),
+            "runtime_mode": runtime_mode,
+            "bundled_bin_dir": str(bundled_bin) if bundled_bin is not None else None,
         }
 
     @app.get("/system/tools", response_model=list[ToolInfo])
     async def list_tools() -> list[ToolInfo]:
         return await asyncio.to_thread(detect_all_tools)
+
+    @app.get("/settings/ai/providers", response_model=list[AIProviderPreset])
+    async def get_ai_provider_presets() -> list[AIProviderPreset]:
+        return list_provider_presets()
+
+    @app.get("/settings/ai", response_model=AISettingsPublicView)
+    async def get_ai_settings() -> AISettingsPublicView:
+        return store.get_ai_settings_public()
+
+    @app.put("/settings/ai", response_model=AISettingsPublicView)
+    async def update_ai_settings(req: AISettingsUpdateRequest) -> AISettingsPublicView:
+        store.update_ai_settings(req)
+        return store.get_ai_settings_public()
+
+    @app.post("/settings/ai/test", response_model=AITestConnectionResponse)
+    async def test_ai_settings(req: AITestConnectionRequest) -> AITestConnectionResponse:
+        pid = req.provider_name.strip().lower()
+        stored = store.get_ai_settings_stored()
+        saved = stored.providers.get(pid)
+        preset = get_provider_preset(pid)
+        base_url = (
+            (req.base_url or "").strip()
+            or (saved.base_url if saved else "")
+            or (preset.base_url if preset else "")
+        )
+        model = (
+            (req.model or "").strip()
+            or (saved.model if saved else "")
+            or (preset.default_model if preset else "")
+        )
+        api_key = (req.api_key or "").strip() or (saved.api_key if saved else "")
+        protocol = infer_protocol(
+            pid,
+            base_url,
+            req.protocol or (saved.protocol if saved else None),
+        )
+        cfg_obj = AIProviderConfig(
+            provider_name=pid,
+            protocol=protocol,
+            base_url=base_url,
+            model=model,
+            api_key=api_key,
+            temperature=stored.temperature,
+            privacy_policy=stored.privacy_policy,
+        )
+        return await test_provider_connection(cfg_obj)
+
+    @app.post("/settings/ai/models", response_model=AIModelListResponse)
+    async def list_ai_provider_models(req: AIModelListRequest) -> AIModelListResponse:
+        pid = req.provider_name.strip().lower()
+        stored = store.get_ai_settings_stored()
+        saved = stored.providers.get(pid)
+        preset = get_provider_preset(pid)
+        base_url = (
+            (req.base_url or "").strip()
+            or (saved.base_url if saved else "")
+            or (preset.base_url if preset else "")
+        )
+        model = (saved.model if saved else "") or (preset.default_model if preset else "")
+        api_key = (req.api_key or "").strip() or (saved.api_key if saved else "")
+        protocol = infer_protocol(
+            pid,
+            base_url,
+            req.protocol or (saved.protocol if saved else None),
+        )
+        cfg_obj = AIProviderConfig(
+            provider_name=pid,
+            protocol=protocol,
+            base_url=base_url,
+            model=model,
+            api_key=api_key,
+            temperature=stored.temperature,
+            privacy_policy=stored.privacy_policy,
+        )
+        return await fetch_provider_models(cfg_obj)
 
     @app.get("/pipeline/specs")
     async def get_pipeline_specs() -> list[dict[str, Any]]:
@@ -211,6 +353,56 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
         return project
 
+    @app.delete("/projects/{project_id}")
+    async def delete_project(project_id: str) -> dict[str, Any]:
+        deleted = store.delete_project(project_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        return {"deleted": True, "project_id": project_id}
+
+    class AttachAssetRequest(BaseModel):
+        role: str
+        path: str
+
+    @app.post("/projects/{project_id}/assets", response_model=ProjectMetadata)
+    async def attach_project_asset(project_id: str, req: AttachAssetRequest) -> ProjectMetadata:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        p = Path(req.path).expanduser()
+        checksum = FileChecksum(**compute_file_hashes(p)) if p.is_file() else None
+        remaining = [a for a in project.assets if a.role != req.role]
+        remaining.append(InputAsset(role=req.role, path=str(p), checksum=checksum))
+        project.assets = remaining
+        store.save_project(project)
+        return project
+
+    _STEP_TABLE_MAP: dict[str, tuple[str, str]] = {
+        "M2": ("M2_identify", "id_map.tsv"),
+        "M3": ("M3_properties", "physicochemical_properties.tsv"),
+        "M6": ("M6_synteny", "synteny_pairs.tsv"),
+        "M7": ("M7_selection", "kaks_results.tsv"),
+        "M8": ("M8_promoter", "promoter_cis_elements.tsv"),
+        "M9": ("M9_expression", "expression_tau.tsv"),
+    }
+
+    @app.get("/projects/{project_id}/steps/{step_id}/table")
+    async def get_step_table(project_id: str, step_id: str) -> dict[str, Any]:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        target = _STEP_TABLE_MAP.get(step_id.upper())
+        if target is None:
+            return {"step_id": step_id, "columns": [], "rows": []}
+        tsv_path = Path(project.workspace_dir) / "cache" / target[0] / target[1]
+        if not tsv_path.is_file():
+            return {"step_id": step_id, "columns": [], "rows": []}
+        with tsv_path.open("r", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh, delimiter="\t")
+            columns = list(reader.fieldnames or [])
+            rows = [dict(r) for r in reader]
+        return {"step_id": step_id, "columns": columns, "rows": rows}
+
     @app.get("/projects/{project_id}/dag", response_model=DAGRunStatus)
     async def get_project_dag(project_id: str) -> DAGRunStatus:
         if store.get_project(project_id) is None:
@@ -248,53 +440,265 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     _PLOT_DATA_MAP: dict[str, tuple[str, str]] = {
         "fig1_composite": ("M5_structure", "composite_data.json"),
+        "fig2_phylo": ("M5_structure", "composite_data.json"),
         "fig3_circos": ("M6_synteny", "synteny_plot_data.json"),
         "fig5_kaks": ("M7_selection", "kaks_plot_data.json"),
         "fig6_promoter_expr": ("M8_promoter", "promoter_plot_data.json"),
     }
+
+    def _load_figure_payload(project: ProjectMetadata, figure_id: str) -> dict[str, Any] | None:
+        ws = Path(project.workspace_dir)
+        if figure_id == "fig_m3_properties":
+            tsv_path = ws / "cache" / "M3_properties" / "physicochemical_properties.tsv"
+            sum_path = ws / "cache" / "M3_properties" / "physicochemical_summary.json"
+            if not tsv_path.is_file():
+                return None
+            rows: list[dict[str, Any]] = []
+            with tsv_path.open("r", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh, delimiter="\t"):
+                    rows.append(
+                        {
+                            "gene_id": row["gene_id"],
+                            "length_aa": int(float(row["length_aa"])),
+                            "mw_kda": float(row["mw_kda"]),
+                            "pi": float(row["pi"]),
+                            "instability_index": float(row["instability_index"]),
+                            "stable": row["stable"].lower() == "true",
+                            "gravy": float(row["gravy"]),
+                        }
+                    )
+            summary = json.loads(sum_path.read_text(encoding="utf-8")) if sum_path.is_file() else {}
+            steps_map = store.get_step_runs(project.project_id)
+            m2_sum = steps_map[StepId.M2_IDENTIFY].summary if StepId.M2_IDENTIFY in steps_map else {}
+            return {
+                "figure_id": figure_id,
+                "ready": True,
+                "rows": rows,
+                "chrom_distribution": m2_sum.get("chrom_distribution", {}),
+                "summary": summary,
+            }
+        target = _PLOT_DATA_MAP.get(figure_id)
+        if target is None:
+            return None
+        data_file = ws / "cache" / target[0] / target[1]
+        if not data_file.is_file():
+            return None
+        payload = json.loads(data_file.read_text(encoding="utf-8"))
+        payload["ready"] = True
+        return payload
+
+    def _resolve_plot_spec(project: ProjectMetadata, figure_id: str) -> PlotSpec | None:
+        spec = store.get_plot_spec(project.project_id, figure_id)
+        if spec is not None:
+            return spec
+        if figure_id == "fig_m3_properties":
+            return PlotSpec(
+                figure_id="fig_m3_properties",
+                figure_type=FigureType.KAKS_DIST,
+                title=f"{project.family_name} Chromosomal Counts & Protein Physicochemical Profile",
+                canvas=CanvasSpec(preset="double_column", width_mm=175.0, height_mm=78.0),
+            )
+        return None
+
+    def _render_figure_to_file(
+        figure_id: str,
+        plot_data: dict[str, Any],
+        spec: PlotSpec,
+        out_path: Path,
+        fmt: str,
+        *,
+        preview_dpi: int | None = None,
+    ) -> Path:
+        if figure_id == "fig1_composite":
+            if preview_dpi is not None:
+                preview_spec = spec.model_copy(deep=True)
+                preview_spec.canvas.dpi = preview_dpi
+                return render_composite_figure(plot_data, preview_spec, out_path, fmt)
+            return render_composite_figure(plot_data, spec, out_path, fmt)
+        renderer_map = {
+            "fig_m3_properties": render_properties_figure,
+            "fig2_phylo": render_phylo_figure,
+            "fig3_circos": render_synteny_figure,
+            "fig5_kaks": render_kaks_figure,
+            "fig6_promoter_expr": render_promoter_figure,
+        }
+        fn = renderer_map.get(figure_id)
+        if fn is None:
+            raise HTTPException(status_code=400, detail=f"Rendering not supported for {figure_id}")
+        return fn(plot_data, spec, out_path, fmt, preview_dpi=preview_dpi)
 
     @app.get("/projects/{project_id}/plots/{figure_id}/data")
     async def get_plot_data(project_id: str, figure_id: str) -> dict[str, Any]:
         project = store.get_project(project_id)
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
-        target = _PLOT_DATA_MAP.get(figure_id)
-        if target is None:
+        payload = _load_figure_payload(project, figure_id)
+        if payload is None:
             return {"figure_id": figure_id, "ready": False}
-        data_file = Path(project.workspace_dir) / "cache" / target[0] / target[1]
-        if not data_file.is_file():
-            return {"figure_id": figure_id, "ready": False}
-        payload = json.loads(data_file.read_text(encoding="utf-8"))
-        payload["ready"] = True
         return payload
+
+    @app.get("/projects/{project_id}/plots/{figure_id}/preview")
+    async def preview_plot(project_id: str, figure_id: str) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        spec = _resolve_plot_spec(project, figure_id)
+        if spec is None:
+            raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
+        plot_data = _load_figure_payload(project, figure_id)
+        if plot_data is None:
+            raise HTTPException(status_code=409, detail=f"Plot source data not ready for {figure_id}; run pipeline first.")
+        out_path = Path(project.workspace_dir) / "plots" / f"{figure_id}_preview.png"
+        await asyncio.to_thread(
+            _render_figure_to_file,
+            figure_id,
+            plot_data,
+            spec,
+            out_path,
+            "png",
+            preview_dpi=220,
+        )
+        return FileResponse(
+            path=str(out_path),
+            media_type="image/png",
+            headers={"Cache-Control": "no-store"},
+        )
+
+    def _figure_caption_meta(
+        project: ProjectMetadata,
+        steps: dict[StepId, StepRunRecord],
+        figure_id: str,
+    ) -> tuple[str, str]:
+        """为单图 PPTX 或论文 Word 插图生成准确溯源图题与简明图注。"""
+        m2 = steps[StepId.M2_IDENTIFY].summary if StepId.M2_IDENTIFY in steps else {}
+        m3 = steps[StepId.M3_PROPERTIES].summary if StepId.M3_PROPERTIES in steps else {}
+        m4 = steps[StepId.M4_PHYLOGENY].summary if StepId.M4_PHYLOGENY in steps else {}
+        m5 = steps[StepId.M5_STRUCTURE].summary if StepId.M5_STRUCTURE in steps else {}
+        m6 = steps[StepId.M6_SYNTENY].summary if StepId.M6_SYNTENY in steps else {}
+        m7 = steps[StepId.M7_SELECTION].summary if StepId.M7_SELECTION in steps else {}
+        m8 = steps[StepId.M8_PROMOTER].summary if StepId.M8_PROMOTER in steps else {}
+        sp = project.species_name
+        fam = project.family_name
+        mapping: dict[str, tuple[str, str]] = {
+            "fig_m3_properties": (
+                f"{fam} Chromosomal Counts & Physicochemical Profile",
+                f"{sp} {fam} ({m2.get('confirmed_count', '-')} members): length {m3.get('length_aa_min', '-')}–{m3.get('length_aa_max', '-')} aa, mean pI = {m3.get('pi_mean', '-')}, mean GRAVY = {m3.get('gravy_mean', '-')}.",
+            ),
+            "fig2_phylo": (
+                f"{fam} Maximum-Likelihood Phylogeny & Subfamilies",
+                f"{sp} {fam} ML tree ({m4.get('tree_engine', 'FastTree 2')}, {m4.get('trimmed_columns', '-')} trimmed sites, {m4.get('high_support_nodes_pct', '-')}% nodes with support ≥ 70%).",
+            ),
+            "fig1_composite": (
+                f"{fam} Phylogeny, Conserved Domains & Exon-Intron Structure",
+                f"Integrated 5'→3' gene structure ({m5.get('min_exons', '-')}–{m5.get('max_exons', '-')} exons), Pfam domains ({', '.join(project.pfam_ids) or 'HMM'}), and ML phylogeny across {m2.get('confirmed_count', '-')} {sp} {fam} members.",
+            ),
+            "fig3_circos": (
+                f"{fam} Intraspecific Synteny & Gene Duplication (TBtools Style)",
+                f"TBtools-style intraspecific synteny and gene density atlas for {sp} {fam}: {m6.get('total_homolog_pairs', '-')} homologous pairs, dominant mode = {str(m6.get('dominant_duplication_mode', '-')).replace('_', '/')}.",
+            ),
+            "fig5_kaks": (
+                f"{fam} Ka/Ks Selection Pressure & Ks Saturation Analysis",
+                f"Nei-Gojobori JC-corrected Ka/Ks across {sp} {fam} paralogs: median valid Ka/Ks = {m7.get('kaks_median', '-')}, WGD anchor median Ks = {m7.get('wgd_anchor_ks_median', '-')}, saturated (Ks > 2.0) pairs = {m7.get('saturated_pairs', '-')}.",
+            ),
+            "fig6_promoter_expr": (
+                f"{fam} Upstream 2 kb Promoter Cis-Regulatory Elements",
+                f"Promoter cis-element enrichment across {m8.get('promoters_scanned', m2.get('confirmed_count', '-'))} {sp} {fam} genes (empirical GC = {m8.get('gc_content_pct', '-')}%, repeat-masked {m8.get('masked_pct', '-')}%).",
+            ),
+        }
+        return mapping.get(figure_id, (f"{fam} {figure_id}", f"{sp} {fam} figure generated by GeneKin v{__version__}."))
+
+    def _collect_project_rendered_figures(
+        project: ProjectMetadata,
+        steps: dict[StepId, StepRunRecord],
+        *,
+        dpi: int = 300,
+        fmt: str = "png",
+    ) -> list[tuple[str, str, Path, str]]:
+        """渲染并收集项目全部已就绪图件，返回 [(figure_id, title, file_path, caption), ...]。"""
+        order = (
+            "fig_m3_properties",
+            "fig2_phylo",
+            "fig1_composite",
+            "fig3_circos",
+            "fig5_kaks",
+            "fig6_promoter_expr",
+        )
+        out: list[tuple[str, str, Path, str]] = []
+        plots_dir = Path(project.workspace_dir) / "plots"
+        plots_dir.mkdir(parents=True, exist_ok=True)
+        ext = fmt.lower()
+        for fid in order:
+            plot_data = _load_figure_payload(project, fid)
+            spec = _resolve_plot_spec(project, fid)
+            if plot_data is None or spec is None:
+                continue
+            fig_path = plots_dir / (f"{fid}_deck.svg" if ext == "svg" else f"{fid}_deck_{dpi}dpi.png")
+            _render_figure_to_file(fid, plot_data, spec, fig_path, ext, preview_dpi=dpi if ext == "png" else None)
+            title, caption = _figure_caption_meta(project, steps, fid)
+            out.append((fid, title, fig_path, caption))
+
+        pan_json = Path(project.workspace_dir) / "cache" / "V2_pangenome" / "pangenome_plot_data.json"
+        if pan_json.is_file():
+            pan_data = json.loads(pan_json.read_text(encoding="utf-8"))
+            specs = store.list_plot_specs(project.project_id)
+            base_spec = specs[0] if specs else build_default_plot_specs(project.family_name)[0]
+            pan_path = plots_dir / ("v2_pangenome_atlas_deck.svg" if ext == "svg" else f"v2_pangenome_atlas_deck_{dpi}dpi.png")
+            render_pangenome_figure(pan_data, base_spec, pan_path, ext)
+            out.append(
+                (
+                    "v2_pangenome_atlas",
+                    f"{project.family_name} Pan-Genome PAV / CNV & Heaps Openness",
+                    pan_path,
+                    f"Cross-accession PAV/CNV matrix and Heaps law openness curve for {project.species_name} {project.family_name}.",
+                )
+            )
+        return out
 
     @app.post("/projects/{project_id}/plots/{figure_id}/export")
     async def export_plot(
         project_id: str,
         figure_id: str,
-        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png)$"),
+        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png|pptx)$"),
     ) -> FileResponse:
         project = store.get_project(project_id)
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
-        spec = store.get_plot_spec(project_id, figure_id)
+        spec = _resolve_plot_spec(project, figure_id)
         if spec is None:
             raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
-        target = _PLOT_DATA_MAP.get(figure_id)
-        if target is None:
-            raise HTTPException(status_code=400, detail=f"Export not yet supported for {figure_id}")
-        data_file = Path(project.workspace_dir) / "cache" / target[0] / target[1]
-        if not data_file.is_file():
+        plot_data = _load_figure_payload(project, figure_id)
+        if plot_data is None:
             raise HTTPException(status_code=409, detail=f"Plot source data not ready for {figure_id}; run pipeline first.")
-        plot_data = json.loads(data_file.read_text(encoding="utf-8"))
+        if fmt == "pptx":
+            svg_path = Path(project.workspace_dir) / "plots" / f"{figure_id}_pptx_src.svg"
+            out_path = Path(project.workspace_dir) / "plots" / f"{figure_id}.pptx"
+            steps = store.get_step_runs(project_id)
+            title, caption = _figure_caption_meta(project, steps, figure_id)
+            await asyncio.to_thread(
+                _render_figure_to_file,
+                figure_id,
+                plot_data,
+                spec,
+                svg_path,
+                "svg",
+            )
+            await asyncio.to_thread(
+                export_figure_to_pptx,
+                svg_path,
+                out_path,
+                title=title,
+                subtitle=f"{project.species_name} · {project.family_name} · GeneKin v{__version__}",
+                caption=caption,
+                species_name=project.species_name,
+                svg_path=svg_path,
+            )
+            return FileResponse(
+                path=str(out_path),
+                media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                filename=f"{project.family_name}_{figure_id}.pptx",
+            )
         out_path = Path(project.workspace_dir) / "plots" / f"{figure_id}.{fmt}"
-        renderer_map = {
-            "fig1_composite": render_composite_figure,
-            "fig3_circos": render_synteny_figure,
-            "fig5_kaks": render_kaks_figure,
-            "fig6_promoter_expr": render_promoter_figure,
-        }
-        await asyncio.to_thread(renderer_map[figure_id], plot_data, spec, out_path, fmt)
+        await asyncio.to_thread(_render_figure_to_file, figure_id, plot_data, spec, out_path, fmt)
         media_map = {
             "pdf": "application/pdf",
             "svg": "image/svg+xml",
@@ -312,13 +716,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
         steps = store.get_step_runs(project_id)
-        policy = req.provider.privacy_policy if req.provider else None
+        effective_provider = store.resolve_effective_provider(req.provider)
+        eff_req = req.model_copy(update={"provider": effective_provider})
+        policy = effective_provider.privacy_policy if effective_provider else None
         context = (
             assemble_grounded_context(project, steps, scope=req.scope, privacy_policy=policy)
             if policy
             else assemble_grounded_context(project, steps, scope=req.scope)
         )
-        response = await interpret_with_ai(context, req)
+        response = await interpret_with_ai(context, eff_req)
+        for action in response.tool_actions:
+            if action.get("tool") == "update_plot_spec" and isinstance(action.get("patch"), dict):
+                store.update_plot_spec_patch(
+                    project_id,
+                    str(action.get("figure_id", "fig1_composite")),
+                    action["patch"],
+                )
+        return response
+
+    @app.post("/projects/{project_id}/ai/chat", response_model=AIChatResponse)
+    async def ai_chat(project_id: str, req: AIChatRequest) -> AIChatResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        effective_provider = store.resolve_effective_provider(req.provider)
+        response = await answer_analysis_question(project, steps, req, effective_provider)
         for action in response.tool_actions:
             if action.get("tool") == "update_plot_spec" and isinstance(action.get("patch"), dict):
                 store.update_plot_spec_patch(
@@ -370,6 +793,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             filename=out_path.name,
         )
 
+    @app.post("/projects/{project_id}/exports/figures-pptx")
+    async def export_figures_pptx_deck_endpoint(project_id: str) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        rendered = await asyncio.to_thread(_collect_project_rendered_figures, project, steps, fmt="svg")
+        if not rendered:
+            raise HTTPException(status_code=409, detail="No figures are ready yet; please run the pipeline first.")
+        slide_items = [
+            SlideFigureItem(
+                title=title,
+                subtitle=f"{project.species_name} · {project.family_name} · GeneKin v{__version__}",
+                image_path=svg_path,
+                caption=caption,
+                svg_path=svg_path,
+            )
+            for _, title, svg_path, caption in rendered
+        ]
+        out_path = Path(project.workspace_dir) / "exports" / f"{project.family_name}_figures_deck.pptx"
+        await asyncio.to_thread(export_project_figures_deck_pptx, project, steps, slide_items, out_path)
+        return FileResponse(
+            path=str(out_path),
+            media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            filename=out_path.name,
+        )
+
     @app.post("/projects/{project_id}/manuscript/draft")
     async def manuscript_draft_endpoint(
         project_id: str,
@@ -379,17 +829,71 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
         steps = store.get_step_runs(project_id)
+        effective_provider = store.resolve_effective_provider(req.provider)
         return await build_manuscript_draft(
             project=project,
             steps=steps,
             language=req.language,
-            provider=req.provider,
+            provider=effective_provider,
         )
+
+    @app.post("/projects/{project_id}/manuscript/export")
+    async def manuscript_export_endpoint(
+        project_id: str,
+        req: ManuscriptExportRequest,
+    ) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        if req.methods and req.results:
+            base = await build_manuscript_draft(project=project, steps=steps, language=req.language, provider=None)
+            draft = {
+                "mode": req.mode or "edited_or_polished",
+                "language": req.language,
+                "methods": req.methods,
+                "results": req.results,
+                "bibtex": req.bibtex or base["bibtex"],
+            }
+        else:
+            draft = await build_manuscript_draft(project=project, steps=steps, language=req.language, provider=None)
+
+        figures: list[tuple[str, Path, str]] = []
+        if req.include_figures and req.format in ("docx", "html"):
+            rendered = await asyncio.to_thread(_collect_project_rendered_figures, project, steps, dpi=220)
+            figures = [
+                (f"Figure {idx}" if req.language == "en" else f"图 {idx}", png_path, f"{title}. {caption}")
+                for idx, (_, title, png_path, caption) in enumerate(rendered, start=1)
+            ]
+
+        exports_dir = Path(project.workspace_dir) / "exports"
+        stem = f"{project.family_name}_manuscript_{req.language}"
+        if req.format == "docx":
+            out_path = exports_dir / f"{stem}.docx"
+            await asyncio.to_thread(export_manuscript_docx, project, steps, draft, out_path, figures=figures)
+            media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        elif req.format == "tex":
+            out_path = exports_dir / f"{stem}.tex"
+            await asyncio.to_thread(export_manuscript_latex, project, steps, draft, out_path)
+            media = "application/x-tex; charset=utf-8"
+        elif req.format == "html":
+            out_path = exports_dir / f"{stem}.html"
+            await asyncio.to_thread(export_manuscript_html, project, steps, draft, out_path, figures=figures)
+            media = "text/html; charset=utf-8"
+        elif req.format == "bib":
+            out_path = exports_dir / f"{stem}.bib"
+            await asyncio.to_thread(export_manuscript_bibtex, draft, out_path)
+            media = "application/x-bibtex; charset=utf-8"
+        else:
+            out_path = exports_dir / f"{stem}.md"
+            await asyncio.to_thread(export_manuscript_markdown, project, steps, draft, out_path)
+            media = "text/markdown; charset=utf-8"
+
+        return FileResponse(path=str(out_path), media_type=media, filename=out_path.name)
 
     @app.get("/pangenome/presets")
     async def pangenome_presets() -> dict[str, Any]:
-        repo_root = Path(__file__).resolve().parents[4]
-        manifest_path = repo_root / "examples" / "at_pangenome_27" / "manifest_27_accessions.tsv"
+        manifest_path = _locate_examples_root() / "at_pangenome_27" / "manifest_27_accessions.tsv"
         local_asm_dir = Path.home() / "Downloads" / "GeneKin" / "arabidopsis_pangenome_27" / "assemblies"
         staged_files = (
             sorted(p.name for p in local_asm_dir.glob("*.fna"))
@@ -450,7 +954,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/projects/{project_id}/pangenome/export")
     async def export_project_pangenome_plot(
         project_id: str,
-        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png)$"),
+        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png|pptx)$"),
     ) -> FileResponse:
         project = store.get_project(project_id)
         if project is None:
@@ -461,6 +965,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         data = json.loads(plot_json.read_text(encoding="utf-8"))
         specs = store.list_plot_specs(project_id)
         base_spec = specs[0] if specs else build_default_plot_specs(project.family_name)[0]
+        if fmt == "pptx":
+            svg_path = Path(project.workspace_dir) / "plots" / "v2_pangenome_atlas_pptx_src.svg"
+            out_path = Path(project.workspace_dir) / "plots" / "v2_pangenome_atlas.pptx"
+            await asyncio.to_thread(render_pangenome_figure, data, base_spec, svg_path, "svg")
+            await asyncio.to_thread(
+                export_figure_to_pptx,
+                svg_path,
+                out_path,
+                title=f"{project.family_name} Pan-Genome PAV / CNV & Heaps Openness",
+                subtitle=f"{project.species_name} · {project.family_name} · GeneKin v{__version__}",
+                caption="Cross-accession PAV/CNV copy-number atlas and Heaps law openness curve.",
+                species_name=project.species_name,
+                svg_path=svg_path,
+            )
+            return FileResponse(
+                path=str(out_path),
+                media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                filename=f"{project.family_name}_pangenome_atlas.pptx",
+            )
         out_path = Path(project.workspace_dir) / "plots" / f"v2_pangenome_atlas.{fmt}"
         await asyncio.to_thread(render_pangenome_figure, data, base_spec, out_path, fmt)
         media_map = {

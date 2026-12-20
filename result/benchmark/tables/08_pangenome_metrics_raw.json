@@ -1,0 +1,251 @@
+{
+  "mode": "assemblies",
+  "scan_engine": "NCBI BLAST+ tblastn (DNA-level reference-guided pangenome annotation)",
+  "n_accessions": 10,
+  "accessions": [
+    "Areeiro-1.22006_GCA_965601265",
+    "Col-0.6909_GCA_965601315",
+    "IP-Gra-0.9543_GCA_965601115",
+    "KBS-Mac-74.1741_GCA_965601085",
+    "Lerik1-4.9075_GCA_965601235",
+    "Nyl-7.6069_GCA_965601105",
+    "Qar-8a.9764_GCA_965601195",
+    "Sha.10015_GCA_965601045",
+    "Tnz-1.10024_GCA_965601155",
+    "TueWa1-2.10002_GCA_965601215"
+  ],
+  "accession_totals": {
+    "Areeiro-1.22006_GCA_965601265": 70,
+    "Col-0.6909_GCA_965601315": 72,
+    "IP-Gra-0.9543_GCA_965601115": 71,
+    "KBS-Mac-74.1741_GCA_965601085": 72,
+    "Lerik1-4.9075_GCA_965601235": 72,
+    "Nyl-7.6069_GCA_965601105": 71,
+    "Qar-8a.9764_GCA_965601195": 72,
+    "Sha.10015_GCA_965601045": 71,
+    "Tnz-1.10024_GCA_965601155": 72,
+    "TueWa1-2.10002_GCA_965601215": 71
+  },
+  "reference_family_size": 72,
+  "pav_classes": {
+    "Core": 68,
+    "Soft-core": 2,
+    "Dispensable": 2,
+    "Private": 0,
+    "Absent": 0
+  },
+  "cnv_variable_count": 5,
+  "internal_stop_allele_count": 49,
+  "heaps_alpha": 0.0068,
+  "heaps_kappa": 70.98,
+  "heaps_openness": "closed_or_conserved",
+  "cnv_hotspots": [
+    {
+      "gene_id": "AtWRKY10",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "2/10"
+    },
+    {
+      "gene_id": "AtWRKY44",
+      "pav_class": "Soft-core",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "9/10"
+    },
+    {
+      "gene_id": "AtWRKY66",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "10/10"
+    },
+    {
+      "gene_id": "AtWRKY67",
+      "pav_class": "Soft-core",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "9/10"
+    },
+    {
+      "gene_id": "AtWRKY9",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "8/10"
+    }
+  ],
+  "stop_alleles": [
+    {
+      "gene_id": "AtWRKY11",
+      "accessions_with_internal_stop": [
+        "IP-Gra-0.9543_GCA_965601115",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY12",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY13",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY15",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY17",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY18",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY2",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY20",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY21",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY22",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY26",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    },
+    {
+      "gene_id": "AtWRKY27",
+      "accessions_with_internal_stop": [
+        "Areeiro-1.22006_GCA_965601265",
+        "Col-0.6909_GCA_965601315",
+        "IP-Gra-0.9543_GCA_965601115",
+        "KBS-Mac-74.1741_GCA_965601085",
+        "Lerik1-4.9075_GCA_965601235",
+        "Nyl-7.6069_GCA_965601105",
+        "Qar-8a.9764_GCA_965601195",
+        "Sha.10015_GCA_965601045",
+        "Tnz-1.10024_GCA_965601155",
+        "TueWa1-2.10002_GCA_965601215"
+      ]
+    }
+  ],
+  "matrix_tsv_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/v2_pangenome_atwrky/cache/V2_pangenome/pangenome_pav_matrix.tsv",
+  "plot_data_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/v2_pangenome_atwrky/cache/V2_pangenome/pangenome_plot_data.json",
+  "runtime_sec": 60.52
+}

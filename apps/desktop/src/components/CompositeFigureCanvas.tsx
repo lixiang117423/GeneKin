@@ -1,17 +1,25 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
-import type { CompositeGeneRow, CompositePlotData, PlotSpec } from "../types/contracts";
+import { getDict, type UiLang } from "../i18n";
+import type {
+  CompositeGeneRow,
+  CompositePlotData,
+  PlotExportFormat,
+  PlotSpec,
+} from "../types/contracts";
 
 interface CompositeFigureCanvasProps {
+  lang: UiLang;
   spec: PlotSpec;
   data: CompositePlotData | null;
   onSwitchPalette: (paletteName: string) => void;
   onSwitchWidth: (preset: "single_column" | "double_column") => void;
   onBootstrapChange: (threshold: number) => void;
-  onExport: (fmt: "pdf" | "svg" | "png") => Promise<void>;
+  onExport: (fmt: PlotExportFormat) => Promise<void>;
 }
 
 export function CompositeFigureCanvas({
+  lang,
   spec,
   data,
   onSwitchPalette,
@@ -19,10 +27,11 @@ export function CompositeFigureCanvas({
   onBootstrapChange,
   onExport,
 }: CompositeFigureCanvasProps) {
+  const t = getDict(lang);
   const [hoveredRow, setHoveredRow] = useState<CompositeGeneRow | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
 
-  const handleExport = async (fmt: "pdf" | "svg" | "png") => {
+  const handleExport = async (fmt: PlotExportFormat) => {
     setExporting(fmt);
     try {
       await onExport(fmt);
@@ -58,7 +67,7 @@ export function CompositeFigureCanvas({
           <h2 className="text-sm font-semibold">{spec.title}</h2>
           <div className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
             {spec.canvas.width_mm} × {spec.canvas.height_mm} mm · {spec.canvas.dpi} DPI ·{" "}
-            {spec.typography.latin_font} · {rows.length} members
+            {spec.typography.latin_font} · {rows.length} {t.membersUnit}
           </div>
         </div>
 
@@ -82,17 +91,17 @@ export function CompositeFigureCanvas({
             onClick={() => onSwitchWidth("single_column")}
             className="rounded-md px-2 py-1 text-xs surface-card"
           >
-            单栏 85mm
+            {t.singleColBtn}
           </button>
           <button
             type="button"
             onClick={() => onSwitchWidth("double_column")}
             className="rounded-md px-2 py-1 text-xs surface-card"
           >
-            双栏 175mm
+            {t.doubleColBtn}
           </button>
           <label className="flex items-center gap-1 rounded-md px-2 py-1 text-xs surface-card tabular-nums">
-            <span>支持率≥{spec.bootstrap_threshold}</span>
+            <span>{t.bootstrapLabel}{spec.bootstrap_threshold}</span>
             <input
               type="range"
               min={0}
@@ -103,14 +112,14 @@ export function CompositeFigureCanvas({
               className="w-16"
             />
           </label>
-          {(["pdf", "svg", "png"] as const).map((fmt) => (
+          {(["pdf", "svg", "png", "pptx"] as const).map((fmt) => (
             <button
               key={fmt}
               type="button"
               disabled={!data?.ready || exporting !== null}
               onClick={() => void handleExport(fmt)}
               className="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-white disabled:opacity-40"
-              style={{ backgroundColor: "var(--accent)" }}
+              style={{ backgroundColor: fmt === "pptx" ? "#B45309" : "var(--accent)" }}
             >
               <Download size={12} />
               {exporting === fmt ? "..." : fmt.toUpperCase()}
@@ -128,9 +137,9 @@ export function CompositeFigureCanvas({
           <span>({hoveredRow.raw_gene_id})</span>
           <span>Chr: {hoveredRow.chrom}</span>
           <span>{hoveredRow.group}</span>
-          <span>蛋白: {hoveredRow.protein_length} aa</span>
-          <span>结构域: {hoveredRow.domains.length} 个</span>
-          <span>外显子: {hoveredRow.exon_count}</span>
+          <span>{t.proteinLabel}: {hoveredRow.protein_length} aa</span>
+          <span>{t.domainLabel}: {hoveredRow.domains.length}{t.domainUnit ? ` ${t.domainUnit}` : ""}</span>
+          <span>{t.exonLabel}: {hoveredRow.exon_count}</span>
         </div>
       )}
 
@@ -139,7 +148,7 @@ export function CompositeFigureCanvas({
           className="rounded-lg p-6 text-center text-xs"
           style={{ backgroundColor: "var(--bg-subtle)", color: "var(--text-secondary)" }}
         >
-          请先运行「一键 9 步流水线」完成 M2/M4/M5 计算，真实多轨复合图将自动渲染在此处。
+          {t.compositeEmptyHint}
         </div>
       ) : (
         <div className="max-h-[600px] overflow-auto rounded-lg bg-white p-3 text-slate-900">
@@ -160,7 +169,9 @@ export function CompositeFigureCanvas({
 
             {/* 进化树枝 */}
             {edges.map((e, idx) => {
-              const color = spec.group_colors[e.group] ?? "#475569";
+              const color =
+                spec.group_colors[e.group] ??
+                (e.group === "Group IV" ? "#CC79A7" : "#475569");
               const x1 = treeX0 + e.x1 * treeW;
               const x2 = treeX0 + e.x2 * treeW;
               const y1 = topPad + e.y1 * rowH;
@@ -194,7 +205,9 @@ export function CompositeFigureCanvas({
             {/* 逐行基因：色带 + 标签 + 结构域 + 外显子/UTR */}
             {rows.map((row) => {
               const y = topPad + row.row_index * rowH;
-              const color = spec.group_colors[row.group] ?? "#0072B2";
+              const color =
+                spec.group_colors[row.group] ??
+                (row.group === "Group IV" ? "#CC79A7" : "#0072B2");
               const isHover = hoveredRow?.renamed_id === row.renamed_id;
               return (
                 <g

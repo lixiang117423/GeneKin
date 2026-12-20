@@ -1,0 +1,9 @@
+metric	genekin_v070	native_cli_pipeline	advantage_ratio
+End-to-end wall-clock runtime (M1-M7 core, s)	10.39 (M1-M8 full: 10.43 +/- 1.43)	32.29 +/- 3.22 (M1/M2/M4/M6/M7 only; no M3/M5/M8/plots)	3.11x faster (core) / 3.10x faster (full M1-M8)
+HMM scan stage runtime (s, 4 threads)	0.54 (full M2 incl. GFF3 rename)	0.11 (hmmsearch only) + 0.01 (extract)	In-memory pyhmmer + integrated GFF3 locus mapping
+Ka/Ks stage runtime on 109 pairs (s)	0.32	9.54 (4-thread MAFFT + PAML yn00)	29.91x faster in-process
+External CLI commands / tool invocations	1 unified click / API run (0 manual CLI orchestration)	5 standalone tools + 223 subprocess invocations (incl. 109 MAFFT + 109 yn00)	Eliminates multi-tool shell chaining
+Manual format conversions & custom glue scripts	0 glue scripts (0 LOC user code)	4 format bridges (FASTA dedup, domtbl parse, PHYLIP codon convert, yn00 parse; ~180 LOC glue)	Zero custom glue required
+Intermediate disk files generated	Managed SQLite + structured tables (zero ad-hoc clutter)	1097 temporary files across 109 pair folders	Zero manual file cleanup
+Automated QC guardrails (G1-G7)	7/7 enforced automatically with structured warnings	0/7 built-in (requires manual custom scripting per guardrail)	Prevents isoform Ks=0 & GC-bias artifacts by default
+Publication figures, AI grounded QA & RO-Crate v1.1	Built-in vector PDF/SVG, PPTX, DOCX, HTML & RO-Crate v1.1	Not included (requires separate R/Python plotting & manual methods)	Complete end-to-end reproducible delivery

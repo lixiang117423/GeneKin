@@ -59,7 +59,15 @@ def render_composite_figure(
         ax_dom = fig.add_subplot(gs[0, 2], sharey=ax_tree)
         ax_gene = fig.add_subplot(gs[0, 3], sharey=ax_tree)
 
-        group_colors = spec.group_colors
+        group_colors = {
+            "Group I": "#0072B2",
+            "Group II": "#E69F00",
+            "Group III": "#009E73",
+            "Group IV": "#CC79A7",
+            "Group V": "#D55E00",
+            "Control": "#999999",
+            **spec.group_colors,
+        }
         default_color = "#0072B2"
         label_pt = max(5.0, min(spec.typography.label_pt, 6.2 if n_rows > 50 else 7.5))
 
@@ -181,8 +189,9 @@ def render_composite_figure(
         ax_gene.tick_params(axis="x", labelsize=spec.typography.tick_pt, length=2.5)
 
         # 总标题与底部图例
+        clean_title = spec.title.replace("Motifs, ", "")
         fig.suptitle(
-            spec.title,
+            clean_title,
             fontsize=spec.typography.title_pt + 1.5,
             fontweight="bold",
             y=0.975,
