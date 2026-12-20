@@ -22,6 +22,7 @@ from genekin.contracts.plot import build_default_plot_specs
 from genekin.contracts.workspace import ProjectMetadata
 from genekin.engine.dag_runner import DAGRunner
 from genekin.engine.tool_detector import detect_all_tools
+from genekin.modules.pangenome import run_pangenome_analysis
 from genekin.exports import (
     build_manuscript_draft,
     export_apple_hig_html_report,
@@ -90,6 +91,19 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "project_id": {"type": "string"},
                 "language": {"type": "string", "enum": ["zh", "en"], "default": "en"},
+            },
+        },
+    },
+    {
+        "name": "genekin_run_pangenome",
+        "description": "Run V2 pan-genome gene family PAV, Heaps openness, CNV, and internal-stop analysis across multi-accession assemblies or proteomes.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["project_id", "input_dir"],
+            "properties": {
+                "project_id": {"type": "string"},
+                "input_dir": {"type": "string"},
+                "mode": {"type": "string", "enum": ["assemblies", "proteomes"], "default": "assemblies"},
             },
         },
     },
@@ -215,6 +229,16 @@ class GeneKinMCPServer:
         if name == "genekin_generate_manuscript":
             lang = str(args.get("language") or "en")
             return await build_manuscript_draft(project, steps, language=lang)
+
+        if name == "genekin_run_pangenome":
+            input_dir = Path(str(args["input_dir"]))
+            mode = str(args.get("mode") or "assemblies")
+            out_dir = Path(project.workspace_dir) / "cache" / "V2_pangenome"
+            summary, guardrails, _ = run_pangenome_analysis(project, input_dir, out_dir, mode=mode)
+            return {
+                "summary": summary,
+                "guardrails": [g.model_dump() for g in guardrails],
+            }
 
         raise ValueError(f"Unknown tool: {name}")
 

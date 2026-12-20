@@ -5,6 +5,16 @@ All notable changes to **GeneKin** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-20
+
+### Added
+- **V2 Pan-Genome Gene Family Engine (`modules/pangenome.py`, `plotting/pangenome_renderer.py`)**:
+  - Added dual-mode pan-genome scanning: DNA-level `tblastn` reference-guided exon-clustering scan (zero GFF3 dependency, directly compatible with raw chromosome assemblies) and multi-accession `pyhmmer` + `BLASTP` proteome batch mode.
+  - Implemented PAV/CNV copy-number matrix, 4-tier classification (`Core`, `Soft-core`, `Dispensable`, `Private`), permutation-based Heaps law openness fitting (`N(n) = kappa * n^alpha`), and internal-stop/pseudogene allele flagging (`G-PAN`).
+  - Added Igolkina et al. (2025, *Nature Genetics*, ENA `PRJEB73474`) 27-accession *A. thaliana* manifest (`examples/at_pangenome_27/manifest_27_accessions.tsv`) and cross-platform downloader (`scripts/download_at27_pangenome.sh`).
+  - Built publication-ready dual-panel pan-genome atlas vector renderer (PDF/SVG/600 DPI PNG), desktop "泛基因组 (V2)" interactive panel (`PangenomePanel.tsx`), MCP tool `genekin_run_pangenome`, and automatic `V2_pangenome` grounded context injection for AI interpretation.
+  - Verified end-to-end on real `PRJEB73474` cross-continental *A. thaliana* assemblies (`Col-0.6909`, `Sha.10015`, `Tnz-1.10024`), live DeepSeek interpretation, and rebuilt macOS `GeneKin.app` / `GeneKin_0.5.0_aarch64.dmg`.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added

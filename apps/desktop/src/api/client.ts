@@ -160,6 +160,44 @@ export class GeneKinApiClient {
     });
   }
 
+  getPangenomePresets(): Promise<{
+    paper: string;
+    bioproject: string;
+    total_manifest_accessions: number;
+    default_local_dir: string;
+    staged_assembly_count: number;
+    staged_files: string[];
+  }> {
+    return this.request("/pangenome/presets");
+  }
+
+  runPangenome(
+    projectId: string,
+    payload: { input_dir: string; mode: "assemblies" | "proteomes" }
+  ): Promise<{ summary: Record<string, unknown>; guardrails: Array<Record<string, unknown>> }> {
+    return this.request(`/projects/${projectId}/pangenome/run`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getPangenomeData(projectId: string): Promise<Record<string, unknown>> {
+    return this.request(`/projects/${projectId}/pangenome/data`);
+  }
+
+  async downloadPangenomeExport(
+    projectId: string,
+    fmt: "pdf" | "svg" | "png"
+  ): Promise<Blob> {
+    const resp = await fetch(`${this.baseUrl}/projects/${projectId}/pangenome/export?fmt=${fmt}`, {
+      method: "POST",
+    });
+    if (!resp.ok) {
+      throw new Error(`Pangenome export failed: HTTP ${resp.status}`);
+    }
+    return await resp.blob();
+  }
+
   interpretAI(
     projectId: string,
     scope: string,

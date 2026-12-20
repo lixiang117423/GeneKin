@@ -178,6 +178,32 @@ def assemble_grounded_context(
                 )
             )
 
+    # 若该项目已运行 V2 泛基因组分析，自动将泛家族真实统计并入零幻觉上下文
+    from pathlib import Path
+
+    pan_summary_path = Path(project.workspace_dir) / "cache" / "V2_pangenome" / "pangenome_summary.json"
+    if pan_summary_path.is_file():
+        pan_data = json.loads(pan_summary_path.read_text(encoding="utf-8"))
+        facts["V2_pangenome"] = {
+            k: v for k, v in pan_data.items() if k not in ("matrix_tsv_path", "plot_data_path")
+        }
+        citations.append(
+            EvidenceCitation(
+                ref_id="V2.pangenome_accessions",
+                step_id="V2",
+                label="泛基因组品系数",
+                value=pan_data.get("n_accessions", 0),
+            )
+        )
+        citations.append(
+            EvidenceCitation(
+                ref_id="V2.heaps_alpha",
+                step_id="V2",
+                label="Heaps 开放度 α",
+                value=pan_data.get("heaps_alpha", 0),
+            )
+        )
+
     assert_no_raw_sequences(facts)
     return AIGroundedContext(
         project_id=project.project_id,

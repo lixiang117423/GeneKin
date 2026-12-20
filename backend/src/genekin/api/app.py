@@ -35,9 +35,11 @@ from genekin.exports import (
     export_project_excel,
     export_ro_crate_metadata,
 )
+from genekin.modules.pangenome import run_pangenome_analysis
 from genekin.plotting import (
     render_composite_figure,
     render_kaks_figure,
+    render_pangenome_figure,
     render_promoter_figure,
     render_synteny_figure,
 )
@@ -62,6 +64,15 @@ class ManuscriptDraftRequest(BaseModel):
 
     language: str = Field(default="zh", pattern="^(zh|en)$")
     provider: AIProviderConfig | None = None
+
+
+class PangenomeRunRequest(BaseModel):
+    """V2 泛基因家族分析请求。"""
+
+    input_dir: str = Field(min_length=1)
+    mode: str = Field(default="assemblies", pattern="^(assemblies|proteomes)$")
+    min_pident: float = Field(default=55.0, ge=20.0, le=100.0)
+    min_cov: float = Field(default=0.45, ge=0.1, le=1.0)
 
 
 class ConnectionHub:
@@ -373,6 +384,94 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             steps=steps,
             language=req.language,
             provider=req.provider,
+        )
+
+    @app.get("/pangenome/presets")
+    async def pangenome_presets() -> dict[str, Any]:
+        repo_root = Path(__file__).resolve().parents[4]
+        manifest_path = repo_root / "examples" / "at_pangenome_27" / "manifest_27_accessions.tsv"
+        local_asm_dir = Path.home() / "Downloads" / "GeneKin" / "arabidopsis_pangenome_27" / "assemblies"
+        staged_files = (
+            sorted(p.name for p in local_asm_dir.glob("*.fna"))
+            if local_asm_dir.is_dir()
+            else []
+        )
+        total_manifest = 0
+        if manifest_path.is_file():
+            total_manifest = max(0, len(manifest_path.read_text(encoding="utf-8").splitlines()) - 1)
+        return {
+            "paper": "Igolkina et al. (2025), Nature Genetics, DOI: 10.1038/s41588-025-02293-0",
+            "bioproject": "PRJEB73474",
+            "total_manifest_accessions": total_manifest,
+            "default_local_dir": str(local_asm_dir),
+            "staged_assembly_count": len(staged_files),
+            "staged_files": staged_files,
+        }
+
+    @app.post("/projects/{project_id}/pangenome/run")
+    async def run_project_pangenome(
+        project_id: str,
+        req: PangenomeRunRequest,
+    ) -> dict[str, Any]:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        out_dir = Path(project.workspace_dir) / "cache" / "V2_pangenome"
+        try:
+            summary, guardrails, artifacts = await asyncio.to_thread(
+                run_pangenome_analysis,
+                project,
+                Path(req.input_dir),
+                out_dir,
+                req.mode,
+                req.min_pident,
+                req.min_cov,
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "summary": summary,
+            "guardrails": [g.model_dump() for g in guardrails],
+            "artifacts": artifacts,
+        }
+
+    @app.get("/projects/{project_id}/pangenome/data")
+    async def get_project_pangenome_data(project_id: str) -> dict[str, Any]:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        plot_json = Path(project.workspace_dir) / "cache" / "V2_pangenome" / "pangenome_plot_data.json"
+        if not plot_json.is_file():
+            return {"ready": False}
+        payload = json.loads(plot_json.read_text(encoding="utf-8"))
+        payload["ready"] = True
+        return payload
+
+    @app.post("/projects/{project_id}/pangenome/export")
+    async def export_project_pangenome_plot(
+        project_id: str,
+        fmt: str = Query(default="pdf", pattern="^(pdf|svg|png)$"),
+    ) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        plot_json = Path(project.workspace_dir) / "cache" / "V2_pangenome" / "pangenome_plot_data.json"
+        if not plot_json.is_file():
+            raise HTTPException(status_code=409, detail="Pangenome analysis has not been executed yet.")
+        data = json.loads(plot_json.read_text(encoding="utf-8"))
+        specs = store.list_plot_specs(project_id)
+        base_spec = specs[0] if specs else build_default_plot_specs(project.family_name)[0]
+        out_path = Path(project.workspace_dir) / "plots" / f"v2_pangenome_atlas.{fmt}"
+        await asyncio.to_thread(render_pangenome_figure, data, base_spec, out_path, fmt)
+        media_map = {
+            "pdf": "application/pdf",
+            "svg": "image/svg+xml",
+            "png": "image/png",
+        }
+        return FileResponse(
+            path=str(out_path),
+            media_type=media_map[fmt],
+            filename=f"{project.family_name}_pangenome_atlas.{fmt}",
         )
 
     @app.websocket("/ws/projects/{project_id}")

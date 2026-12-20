@@ -19,6 +19,7 @@ import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { GeneKinApiClient } from "./api/client";
 import { CompositeFigureCanvas } from "./components/CompositeFigureCanvas";
 import { ExtraFigurePanel } from "./components/ExtraFigurePanel";
+import { PangenomePanel } from "./components/PangenomePanel";
 import type {
   AIInterpretResponse,
   AIProviderConfig,
@@ -103,7 +104,9 @@ export default function App() {
   });
 
   const [selectedStep, setSelectedStep] = useState<StepId>("M1");
-  const [centerTab, setCenterTab] = useState<"overview" | "canvas" | "table" | "deliver" | "tools">("overview");
+  const [centerTab, setCenterTab] = useState<
+    "overview" | "canvas" | "table" | "pangenome" | "deliver" | "tools"
+  >("overview");
   const [draftLang, setDraftLang] = useState<"zh" | "en">("zh");
   const [manuscriptDraft, setManuscriptDraft] = useState<{
     mode: string;
@@ -651,6 +654,7 @@ export default function App() {
                   ["overview", "模块概览与质控"],
                   ["canvas", "交互画布 (PlotSpec)"],
                   ["table", "三线数据表"],
+                  ["pangenome", "泛基因组 (V2)"],
                   ["deliver", "一键交付 & 写作"],
                   ["tools", "本地生信引擎"],
                 ] as const
@@ -879,6 +883,14 @@ export default function App() {
                   </div>
                 )}
               </div>
+            )}
+
+            {centerTab === "pangenome" && (
+              <PangenomePanel
+                api={api}
+                projectId={activeProject?.project_id ?? null}
+                familyName={activeProject?.family_name ?? "GeneFamily"}
+              />
             )}
 
             {centerTab === "deliver" && (
