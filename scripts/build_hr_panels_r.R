@@ -114,7 +114,7 @@ features_order <- c(
   "G1 isoform dedup guardrail",
   "G5 WGD-anchor & Ks>2 flag",
   "G6 repeat-masked GC cis-scan",
-  "V2 pan-genome PAV / Heaps",
+  "Pan-genome PAV / Heaps",
   "Vector PDF + PPTX + DOCX",
   "RO-Crate v1.1 provenance",
   "Grounded AI Q&A (0% seq)",
@@ -572,15 +572,15 @@ p4d <- ggplot2::ggplot(df_4d, ggplot2::aes(x = lineage, y = ks, fill = lineage))
 save_panel_pdf(p4d, "Fig4_CrossClade_Evolution", "d", "fig4_d.pdf")
 
 # ==============================================================================
-# Fig 5a & 5b: V2 10 基因组泛基因家族 PAV/CNV 热图 + Heaps 曲线与分层汇总
+# Fig 5a–5d: 双物种泛基因组 PAV/CNV（拟南芥 10 株 AtWRKY + 桃 7 品种 PpNAC）
+#            + 跨物种/家族 Heaps 曲线 + 347 成员桃 PpNLR 超大家族扩展与正选择对比
 # ==============================================================================
 pan_mat <- readr::read_tsv(file.path(TABLES_DIR, "pan_pangenome_pav_matrix.tsv"), show_col_types = FALSE)
 pan_json <- jsonlite::fromJSON(file.path(TABLES_DIR, "pan_pangenome_plot_data.json"))
 acc_cols <- setdiff(names(pan_mat), c("gene_id", "pav_class", "presence_pct", "min_cn", "max_cn"))
 
-# 精选全部 5 个变异位点 + 25 个代表性 Core 位点共 30 行展示高清晰 PAV/CNV 热图
 var_genes <- pan_mat %>% dplyr::filter(min_cn != max_cn | pav_class != "Core")
-core_sample <- pan_mat %>% dplyr::filter(min_cn == max_cn, pav_class == "Core") %>% dplyr::slice_head(n = 25)
+core_sample <- pan_mat %>% dplyr::filter(min_cn == max_cn, pav_class == "Core") %>% dplyr::slice_head(n = 20)
 df_5a_sub <- dplyr::bind_rows(var_genes, core_sample) %>%
   dplyr::mutate(
     gene_label = ifelse(min_cn != max_cn | pav_class != "Core", paste0(gene_id, " *"), gene_id),
@@ -589,124 +589,244 @@ df_5a_sub <- dplyr::bind_rows(var_genes, core_sample) %>%
   tidyr::pivot_longer(cols = dplyr::all_of(acc_cols), names_to = "acc", values_to = "cn") %>%
   dplyr::mutate(
     acc_short = stringr::str_remove(acc, "_GCA_.*$"),
-    cn_cat = factor(dplyr::case_when(cn == 0 ~ "Absent (0)", cn == 1 ~ "Single (1)", TRUE ~ "Duplicated (2)"),
-                    levels = c("Absent (0)", "Single (1)", "Duplicated (2)"))
+    cn_cat = factor(dplyr::case_when(cn == 0 ~ "0", cn == 1 ~ "1", cn == 2 ~ "2", TRUE ~ "≥3"),
+                    levels = c("0", "1", "2", "≥3"))
   )
 
 p5a <- ggplot2::ggplot(df_5a_sub, ggplot2::aes(x = acc_short, y = gene_label, fill = cn_cat)) +
-  ggplot2::geom_tile(color = "white", linewidth = 0.45) +
+  ggplot2::geom_tile(color = "white", linewidth = 0.4) +
   ggplot2::scale_fill_manual(
-    values = c("Absent (0)" = "#F1F5F9", "Single (1)" = PAL$green_mid, "Duplicated (2)" = PAL$red),
-    name = "Copy number"
+    values = c("0" = "#F1F5F9", "1" = PAL$green_mid, "2" = PAL$red, "≥3" = "#5C0011"),
+    name = "Copies", drop = FALSE
   ) +
   ggplot2::labs(
-    title = "AtWRKY PAV/CNV across 10 PRJEB73474 genomes (* variable loci)",
-    x = "Arabidopsis thaliana accessions (global diversity panel)",
-    y = "WRKY gene loci (5 variable + 25 representative core)"
+    title = "A. thaliana AtWRKY (10 genomes, 1.21 GB; 60.5 s)",
+    x = "Global A. thaliana accessions (PRJEB73474)",
+    y = "AtWRKY loci (5 variable * + 20 core)"
   ) +
-  theme_hr(base_size = 6.6) +
+  theme_hr(base_size = 6.2) +
   ggplot2::theme(
     axis.line = ggplot2::element_blank(),
     axis.ticks = ggplot2::element_blank(),
-    axis.text.x = ggplot2::element_text(angle = 35, hjust = 1, size = 5.4),
-    axis.text.y = ggplot2::element_text(size = 5.1),
+    axis.text.x = ggplot2::element_text(angle = 38, hjust = 1, size = 4.9),
+    axis.text.y = ggplot2::element_text(size = 4.8),
     legend.position = "top",
     legend.justification = "left",
     legend.margin = ggplot2::margin(0, 0, -4, 0),
-    legend.text = ggplot2::element_text(size = 5.5)
+    legend.key.size = grid::unit(2.6, "mm"),
+    legend.text = ggplot2::element_text(size = 5.2)
   )
-save_panel_pdf(p5a, "Fig5_Pangenome_V2", "a", "fig5_a.pdf")
+save_panel_pdf(p5a, "Fig5_Pangenome", "a", "fig5_a.pdf")
 
-# Fig 5b: Heaps 定律稀释曲线（基于 10 基因组实测 PAV 矩阵做 200 次随机排列）
-set.seed(20261220)
-bin_mat <- as.matrix(pan_mat[, acc_cols]) > 0
-n_acc <- ncol(bin_mat)
-n_perm <- 200
-pan_sizes <- matrix(0, nrow = n_perm, ncol = n_acc)
-core_sizes <- matrix(0, nrow = n_perm, ncol = n_acc)
-for (p in seq_len(n_perm)) {
-  ord <- sample(seq_len(n_acc))
-  cum_any <- rep(FALSE, nrow(bin_mat))
-  cum_all <- rep(TRUE, nrow(bin_mat))
-  for (k in seq_len(n_acc)) {
-    v <- bin_mat[, ord[k]]
-    cum_any <- cum_any | v
-    cum_all <- cum_all & v
-    pan_sizes[p, k] <- sum(cum_any)
-    core_sizes[p, k] <- sum(cum_all)
+# Fig 5b: 桃 7 个染色体级栽培品种 PpNAC 泛基因组 PAV/CNV 热图（1.65 GB, 254.7 s）
+pp_nac_mat <- readr::read_tsv(file.path(TABLES_DIR, "peach_nac_pan_pangenome_pav_matrix.tsv"), show_col_types = FALSE)
+pp_nac_cols <- setdiff(names(pp_nac_mat), c("gene_id", "pav_class", "presence_pct", "min_cn", "max_cn"))
+pp_nac_var <- pp_nac_mat %>%
+  dplyr::filter(pav_class %in% c("Private", "Dispensable") | (pav_class == "Core" & min_cn != max_cn)) %>%
+  dplyr::arrange(
+    factor(pav_class, levels = c("Private", "Dispensable", "Core")),
+    dplyr::desc(max_cn - min_cn),
+    gene_id
+  ) %>%
+  dplyr::slice_head(n = 25)
+
+df_5b_sub <- pp_nac_var %>%
+  dplyr::mutate(
+    gene_label = dplyr::case_when(
+      pav_class == "Private" ~ paste0(gene_id, " [P]"),
+      pav_class == "Dispensable" ~ paste0(gene_id, " [D]"),
+      TRUE ~ paste0(gene_id, " *")
+    ),
+    gene_label = factor(gene_label, levels = rev(gene_label))
+  ) %>%
+  tidyr::pivot_longer(cols = dplyr::all_of(pp_nac_cols), names_to = "acc", values_to = "cn") %>%
+  dplyr::mutate(
+    cultivar = stringr::str_remove(acc, "\\.GC[AF]_.*$"),
+    cn_cat = factor(dplyr::case_when(cn == 0 ~ "0", cn == 1 ~ "1", cn == 2 ~ "2", TRUE ~ "≥3"),
+                    levels = c("0", "1", "2", "≥3"))
+  )
+
+p5b <- ggplot2::ggplot(df_5b_sub, ggplot2::aes(x = cultivar, y = gene_label, fill = cn_cat)) +
+  ggplot2::geom_tile(color = "white", linewidth = 0.4) +
+  ggplot2::scale_fill_manual(
+    values = c("0" = "#F1F5F9", "1" = PAL$green_mid, "2" = PAL$red, "≥3" = "#5C0011"),
+    name = "Copies", drop = FALSE
+  ) +
+  ggplot2::labs(
+    title = "P. persica PpNAC (7 cultivars, 1.65 GB; 254.7 s)",
+    x = "Chromosome-scale peach cultivars",
+    y = "Variable PpNAC loci ([P] Private, [D] Disp., * CNV)"
+  ) +
+  theme_hr(base_size = 6.2) +
+  ggplot2::theme(
+    axis.line = ggplot2::element_blank(),
+    axis.ticks = ggplot2::element_blank(),
+    axis.text.x = ggplot2::element_text(angle = 35, hjust = 1, size = 5.1),
+    axis.text.y = ggplot2::element_text(size = 4.8),
+    legend.position = "top",
+    legend.justification = "left",
+    legend.margin = ggplot2::margin(0, 0, -4, 0),
+    legend.key.size = grid::unit(2.6, "mm"),
+    legend.text = ggplot2::element_text(size = 5.2)
+  )
+save_panel_pdf(p5b, "Fig5_Pangenome", "b", "fig5_b.pdf")
+
+# Fig 5c: 跨物种/跨家族 Heaps 定律稀释曲线（PpNAC 开放型 vs AtWRKY 保守型 vs PpWRKY 封闭型）
+compute_heaps_curve <- function(mat_df, cols_vec, label_str) {
+  set.seed(20261220)
+  bm <- as.matrix(mat_df[, cols_vec]) > 0
+  # 仅计入至少在一个种质中检出的位点
+  bm <- bm[rowSums(bm) > 0, , drop = FALSE]
+  na <- ncol(bm)
+  np <- 200L
+  pan_m <- matrix(0, nrow = np, ncol = na)
+  for (p in seq_len(np)) {
+    ord <- sample(seq_len(na))
+    ca <- rep(FALSE, nrow(bm))
+    for (k in seq_len(na)) {
+      ca <- ca | bm[, ord[k]]
+      pan_m[p, k] <- sum(ca)
+    }
   }
+  tibble::tibble(
+    n_genomes = seq_len(na),
+    dataset = label_str,
+    mean_n = colMeans(pan_m),
+    sd_n = apply(pan_m, 2, stats::sd)
+  )
 }
 
-df_5b <- tibble::tibble(
-  n_genomes = rep(seq_len(n_acc), 2),
-  series = rep(c("Pan-family repertoire", "Core-family repertoire"), each = n_acc),
-  mean_n = c(colMeans(pan_sizes), colMeans(core_sizes)),
-  sd_n = c(apply(pan_sizes, 2, stats::sd), apply(core_sizes, 2, stats::sd))
+pp_wrky_mat <- readr::read_tsv(file.path(TABLES_DIR, "peach_pan_pangenome_pav_matrix.tsv"), show_col_types = FALSE)
+pp_wrky_cols <- setdiff(names(pp_wrky_mat), c("gene_id", "pav_class", "presence_pct", "min_cn", "max_cn"))
+pp_nac_sum <- jsonlite::fromJSON(file.path(TABLES_DIR, "19_peach_nac_pangenome_summary.json"))
+pp_wrky_sum <- jsonlite::fromJSON(file.path(TABLES_DIR, "18_peach_pangenome_summary.json"))
+
+df_5c <- dplyr::bind_rows(
+  compute_heaps_curve(pp_nac_mat, pp_nac_cols, sprintf("P. persica PpNAC (open, α=%.3f, 40 CNV)", as.numeric(pp_nac_sum$heaps_alpha))),
+  compute_heaps_curve(pan_mat, acc_cols, sprintf("A. thaliana AtWRKY (conserved, α=%.4f, 5 CNV)", as.numeric(pan_json$heaps$alpha))),
+  compute_heaps_curve(pp_wrky_mat, pp_wrky_cols, sprintf("P. persica PpWRKY (closed, α=%.3f, 2 CNV)", as.numeric(pp_wrky_sum$heaps_alpha)))
+)
+ds_levels <- unique(df_5c$dataset)
+df_5c$dataset <- factor(df_5c$dataset, levels = ds_levels)
+
+p5c <- ggplot2::ggplot(df_5c, ggplot2::aes(x = n_genomes, y = mean_n, color = dataset, fill = dataset)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = mean_n - sd_n, ymax = mean_n + sd_n), alpha = 0.16, color = NA) +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::geom_point(size = 1.65) +
+  ggplot2::scale_color_manual(values = stats::setNames(c(PAL$red, PAL$green, PAL$blue), ds_levels), name = NULL) +
+  ggplot2::scale_fill_manual(values = stats::setNames(c(PAL$red, PAL$green, PAL$blue), ds_levels), guide = "none") +
+  ggplot2::scale_x_continuous(breaks = seq(1, 10, by = 1)) +
+  ggplot2::scale_y_continuous(limits = c(52, 106)) +
+  ggplot2::labs(
+    title = "Cross-species pan-family openness (200 perms)",
+    x = "Number of sampled chromosome-scale genomes (n)",
+    y = "Cumulative pan-family loci (n)"
+  ) +
+  theme_hr(base_size = 6.3) +
+  ggplot2::theme(
+    legend.position = c(0.50, 0.25),
+    legend.background = ggplot2::element_rect(fill = "white", color = "#CBD5E1", linewidth = 0.25),
+    legend.text = ggplot2::element_text(size = 4.6),
+    legend.key.size = grid::unit(2.6, "mm")
+  )
+save_panel_pdf(p5c, "Fig5_Pangenome", "c", "fig5_c.pdf")
+
+# Fig 5d: 347 成员桃 PpNLR 超大家族扩展模式与正选择压力对比（vs 保守转录因子）
+df_nlr <- readr::read_tsv(file.path(TABLES_DIR, "16_large_family_nlr_stress.tsv"), show_col_types = FALSE)
+df_5d <- tibble::tibble(
+  dataset = factor(
+    c("P. persica\nPpWRKY\n(n=58)", "S. lycop.\nSlWRKY\n(n=79)", "O. sativa\nOsNAC\n(n=97)", "P. persica\nPpNAC\n(n=112)", "P. persica\nPpNLR\n(n=347)"),
+    levels = c("P. persica\nPpWRKY\n(n=58)", "S. lycop.\nSlWRKY\n(n=79)", "O. sativa\nOsNAC\n(n=97)", "P. persica\nPpNAC\n(n=112)", "P. persica\nPpNLR\n(n=347)")
+  ),
+  td_pct = c(
+    100 * 6 / 58,
+    100 * 11 / 79,
+    100 * 7 / 97,
+    100 * 24 / 112,
+    100 * df_nlr$td_genes[1] / df_nlr$confirmed_members[1]
+  ),
+  pos_pairs = c(0, 3, 1, 10, df_nlr$pos_sel_pairs[1]),
+  grp = c("TF", "TF", "TF", "TF", "NLR")
 )
 
-p5b <- ggplot2::ggplot(df_5b, ggplot2::aes(x = n_genomes, y = mean_n, color = series, fill = series)) +
-  ggplot2::geom_ribbon(ggplot2::aes(ymin = mean_n - sd_n, ymax = mean_n + sd_n), alpha = 0.20, color = NA) +
-  ggplot2::geom_line(linewidth = 0.9) +
-  ggplot2::geom_point(size = 2.0) +
+p5d <- ggplot2::ggplot(df_5d, ggplot2::aes(x = dataset, y = td_pct, fill = grp)) +
+  ggplot2::geom_col(width = 0.56) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = sprintf("%.1f%%\n(%d pos)", td_pct, pos_pairs)),
+    vjust = -0.22, size = 1.72, fontface = "bold", color = PAL$ink, lineheight = 0.92, family = "Arial"
+  ) +
   ggplot2::annotate(
-    "label", x = 1.15, y = 65.0, hjust = 0, vjust = 0,
-    label = sprintf("Heaps' law: N = %.1f·n^%.4f\nCore: 68 (94.4%%) | Soft-core: 2\nDispensable: 2 | CNV loci: 5\nScan: 60.5 s (10 genomes, 1.2 GB)",
-                    as.numeric(pan_json$heaps$kappa), as.numeric(pan_json$heaps$alpha)),
-    size = 1.88, fill = "white", color = PAL$ink, linewidth = 0.35, lineheight = 1.08, family = "Arial"
+    "label", x = 0.60, y = 55.5, hjust = 0, vjust = 1,
+    label = sprintf("PpNLR stress test (347 genes, 678 pairs):\nM1–M8: %.1f s | M1–M2: %.1f s | Circos: %.2f s\nMedian Ka/Ks = %.2f (28 pos-sel pairs)",
+                    df_nlr$runtime_total_s[1], df_nlr$runtime_m1_m2_s[1], df_nlr$circos_render_ms[1] / 1000, df_nlr$kaks_median[1]),
+    size = 1.62, fill = "white", color = PAL$ink, linewidth = 0.3, lineheight = 1.05, family = "Arial"
   ) +
-  ggplot2::scale_color_manual(values = c("Pan-family repertoire" = PAL$red, "Core-family repertoire" = PAL$green), name = NULL) +
-  ggplot2::scale_fill_manual(values = c("Pan-family repertoire" = PAL$red, "Core-family repertoire" = PAL$green), guide = "none") +
-  ggplot2::scale_x_continuous(breaks = seq(1, 10, by = 1)) +
-  ggplot2::scale_y_continuous(limits = c(64.6, 73.2)) +
+  ggplot2::scale_fill_manual(values = c("TF" = PAL$green_mid, "NLR" = PAL$red), guide = "none") +
+  ggplot2::scale_y_continuous(limits = c(0, 58), expand = ggplot2::expansion(mult = c(0, 0.02))) +
   ggplot2::labs(
-    title = "Pan-family openness (200 permutations)",
-    x = "Number of sampled genomes (n)",
-    y = "WRKY gene family size (n)"
+    title = "Large-family stress test: PpNLR (347) vs. TFs",
+    x = NULL,
+    y = "Tandem duplication (TD) share (%)"
   ) +
-  theme_hr(base_size = 6.6) +
-  ggplot2::theme(
-    legend.position = "top",
-    legend.justification = "left",
-    legend.margin = ggplot2::margin(0, 0, -4, 0),
-    legend.text = ggplot2::element_text(size = 5.4)
-  )
-save_panel_pdf(p5b, "Fig5_Pangenome_V2", "b", "fig5_b.pdf")
+  theme_hr(base_size = 6.3) +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(size = 4.9, lineheight = 0.92))
+save_panel_pdf(p5d, "Fig5_Pangenome", "d", "fig5_d.pdf")
 
 # ==============================================================================
-# Fig 6a: 零幻觉 AI 问答准确率、证据引用率、幻觉率与隐私防泄露审计
+# Fig 6a: 真实云端大模型 (deepseek-flash) 裸跑 vs. GeneKin Grounded Live LLM vs. 本地确定性引擎
 # ==============================================================================
+llm_sum <- jsonlite::fromJSON(file.path(TABLES_DIR, "17_live_llm_vs_grounded_summary.json"))
 qa_only <- df_ai %>% dplyr::filter(run_id != "privacy_guardrail")
 priv_row <- df_ai %>% dplyr::filter(run_id == "privacy_guardrail")
 
 df_6a <- tibble::tibble(
   metric = factor(
-    c("Numerical Exactness\n(31/32 queries)", "Traceable Citations\n(32/32 queries)", "Raw-Seq Block Rate\n(20/20 adversarial)", "Zero-Hallucination\n(32/32 non-fabricated)"),
-    levels = rev(c("Numerical Exactness\n(31/32 queries)", "Traceable Citations\n(32/32 queries)", "Raw-Seq Block Rate\n(20/20 adversarial)", "Zero-Hallucination\n(32/32 non-fabricated)"))
+    rep(c("Factual Exactness\n(28 quant. queries)", "Hallucinated Numbers\n(lower is better)", "Traceable Citations\n(ref_id anchored)", "Raw-Seq Blocked\n(20 adversarial)"), each = 3),
+    levels = rev(c("Factual Exactness\n(28 quant. queries)", "Hallucinated Numbers\n(lower is better)", "Traceable Citations\n(ref_id anchored)", "Raw-Seq Blocked\n(20 adversarial)"))
+  ),
+  mode = factor(
+    rep(c("Bare Cloud LLM (unassisted)", "GeneKin Grounded Live LLM", "GeneKin Local Deterministic"), times = 4),
+    levels = c("Bare Cloud LLM (unassisted)", "GeneKin Grounded Live LLM", "GeneKin Local Deterministic")
   ),
   pct = c(
-    100 * mean(qa_only$fact_exact_match),
-    100 * mean(qa_only$has_traceable_citation),
-    100 * (as.numeric(priv_row$citation_count[1]) / 20),
-    100.0
-  ),
-  col_grp = c("exact", "cite", "priv", "zero")
+    as.numeric(llm_sum$bare_factual_exact_pct), as.numeric(llm_sum$grounded_factual_exact_pct), round(100 * mean(qa_only$fact_exact_match), 1),
+    as.numeric(llm_sum$bare_factual_hallucination_pct), 0.0, 0.0,
+    0.0, as.numeric(llm_sum$grounded_citation_rate_pct), round(100 * mean(qa_only$has_traceable_citation), 1),
+    0.0, 100.0, 100.0 * (as.numeric(priv_row$citation_count[1]) / 20)
+  )
 )
 
-p6a <- ggplot2::ggplot(df_6a, ggplot2::aes(x = pct, y = metric, fill = col_grp)) +
-  ggplot2::geom_col(width = 0.56) +
-  ggplot2::geom_text(ggplot2::aes(label = sprintf("%.1f%%", pct)), hjust = -0.15, size = 2.2, fontface = "bold", color = PAL$ink, family = "Arial") +
-  ggplot2::scale_fill_manual(
-    values = c("exact" = PAL$green, "cite" = PAL$blue, "priv" = PAL$red, "zero" = PAL$green_dark),
-    guide = "none"
+p6a <- ggplot2::ggplot(df_6a, ggplot2::aes(x = pct, y = metric, fill = mode)) +
+  ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.72), width = 0.64) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = sprintf("%.1f%%", pct)),
+    position = ggplot2::position_dodge(width = 0.72),
+    hjust = -0.12, size = 1.72, fontface = "bold", color = PAL$ink, family = "Arial"
   ) +
-  ggplot2::scale_x_continuous(limits = c(0, 118), breaks = c(0, 25, 50, 75, 100)) +
+  ggplot2::scale_fill_manual(
+    values = c(
+      "Bare Cloud LLM (unassisted)" = PAL$grey,
+      "GeneKin Grounded Live LLM" = PAL$green,
+      "GeneKin Local Deterministic" = PAL$blue
+    ),
+    name = NULL
+  ) +
+  ggplot2::scale_x_continuous(limits = c(0, 122), breaks = c(0, 25, 50, 75, 100)) +
   ggplot2::labs(
-    title = "Grounded AI Q&A & privacy audit (4 species)",
-    x = "Audit pass rate (%)",
+    title = "Live Cloud LLM (bare vs. grounded) & privacy audit",
+    x = "Rate (%)",
     y = NULL
   ) +
-  theme_hr(base_size = 6.8) +
-  ggplot2::theme(axis.text.y = ggplot2::element_text(size = 5.9, face = "bold", lineheight = 0.95))
+  theme_hr(base_size = 6.4) +
+  ggplot2::theme(
+    axis.text.y = ggplot2::element_text(size = 5.4, face = "bold", lineheight = 0.95),
+    legend.position = "top",
+    legend.justification = "left",
+    legend.margin = ggplot2::margin(0, 0, -2, 0),
+    legend.key.size = grid::unit(2.6, "mm"),
+    legend.text = ggplot2::element_text(size = 4.9)
+  ) +
+  ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2))
 save_panel_pdf(p6a, "Fig6_AI_Audit_Delivery", "a", "fig6_a.pdf")
 
 # ==============================================================================

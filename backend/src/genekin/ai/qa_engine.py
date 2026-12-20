@@ -721,10 +721,10 @@ async def answer_analysis_question(
 
     client = OpenAICompatibleClient(effective_provider)
     try:
-        raw_reply = await client.chat_text(system_prompt, messages, expect_json=True)
-        answer_text = raw_reply.strip()
+        raw_reply = await client.chat_text(system_prompt, messages, expect_json=False)
+        answer_text = re.sub(r"<think>.*?</think>", "", raw_reply, flags=re.DOTALL).strip()
         try:
-            parsed = _extract_json_object(raw_reply)
+            parsed = _extract_json_object(answer_text)
             if isinstance(parsed.get("answer"), str) and parsed["answer"].strip():
                 answer_text = parsed["answer"].strip()
             if isinstance(parsed.get("plot_patch"), dict):
@@ -736,8 +736,10 @@ async def answer_analysis_question(
                         {"tool": "update_plot_spec", "figure_id": "fig1_composite", "patch": base_patch}
                     ]
         except ValueError:
-            # 若个别模型返回纯文本 Markdown 而非 JSON，直接保留其真实回答文本
-            answer_text = re.sub(r"<think>.*?</think>", "", raw_reply, flags=re.DOTALL).strip()
+            # 纯文本 Markdown 直接保留真实回答
+            pass
+        if not answer_text:
+            raise ValueError("Empty content returned by live LLM")
 
         return AIChatResponse(
             answer=answer_text,

@@ -1,0 +1,235 @@
+{
+  "mode": "assemblies",
+  "scan_engine": "NCBI BLAST+ tblastn (DNA-level reference-guided pangenome annotation)",
+  "n_accessions": 7,
+  "accessions": [
+    "FengHuaYuLu.GCA_045635465.1",
+    "HJML.GCA_045635515.1",
+    "LongHuaShuiMi.GCA_018340835.1",
+    "Lovell.GCF_000346465.2",
+    "RuiYouPan1.GCA_015730445.1",
+    "Sovetskiy.GCA_022343065.3",
+    "TianjinShuiMi.GCA_024337555.1"
+  ],
+  "accession_totals": {
+    "FengHuaYuLu.GCA_045635465.1": 102,
+    "HJML.GCA_045635515.1": 101,
+    "LongHuaShuiMi.GCA_018340835.1": 117,
+    "Lovell.GCF_000346465.2": 106,
+    "RuiYouPan1.GCA_015730445.1": 104,
+    "Sovetskiy.GCA_022343065.3": 99,
+    "TianjinShuiMi.GCA_024337555.1": 105
+  },
+  "reference_family_size": 112,
+  "pav_classes": {
+    "Core": 83,
+    "Soft-core": 0,
+    "Dispensable": 13,
+    "Private": 3,
+    "Absent": 13
+  },
+  "cnv_variable_count": 40,
+  "internal_stop_allele_count": 53,
+  "heaps_alpha": 0.032,
+  "heaps_kappa": 93.21,
+  "heaps_openness": "open",
+  "cnv_hotspots": [
+    {
+      "gene_id": "PpNAC1",
+      "pav_class": "Private",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "1/7"
+    },
+    {
+      "gene_id": "PpNAC102",
+      "pav_class": "Private",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "1/7"
+    },
+    {
+      "gene_id": "PpNAC103",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "2/7"
+    },
+    {
+      "gene_id": "PpNAC104",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 2,
+      "present_ratio": "5/7"
+    },
+    {
+      "gene_id": "PpNAC107",
+      "pav_class": "Core",
+      "min_cn": 2,
+      "max_cn": 3,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpNAC108",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpNAC109",
+      "pav_class": "Core",
+      "min_cn": 2,
+      "max_cn": 4,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpNAC110",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 3,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpNAC112",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    },
+    {
+      "gene_id": "PpNAC12",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpNAC16",
+      "pav_class": "Dispensable",
+      "min_cn": 0,
+      "max_cn": 1,
+      "present_ratio": "5/7"
+    },
+    {
+      "gene_id": "PpNAC21",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    }
+  ],
+  "stop_alleles": [
+    {
+      "gene_id": "PpNAC10",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC100",
+      "accessions_with_internal_stop": [
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC102",
+      "accessions_with_internal_stop": [
+        "LongHuaShuiMi.GCA_018340835.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC104",
+      "accessions_with_internal_stop": [
+        "LongHuaShuiMi.GCA_018340835.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC105",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC107",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC108",
+      "accessions_with_internal_stop": [
+        "Sovetskiy.GCA_022343065.3"
+      ]
+    },
+    {
+      "gene_id": "PpNAC109",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC11",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC110",
+      "accessions_with_internal_stop": [
+        "LongHuaShuiMi.GCA_018340835.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC12",
+      "accessions_with_internal_stop": [
+        "LongHuaShuiMi.GCA_018340835.1"
+      ]
+    },
+    {
+      "gene_id": "PpNAC16",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1"
+      ]
+    }
+  ],
+  "matrix_tsv_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/pangenome_ppnac_7/cache/V2_pangenome/pangenome_pav_matrix.tsv",
+  "plot_data_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/pangenome_ppnac_7/cache/V2_pangenome/pangenome_plot_data.json"
+}

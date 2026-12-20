@@ -1,0 +1,1808 @@
+{
+  "species_name": "Prunus persica",
+  "family_name": "WRKY",
+  "scan_engine": "NCBI BLAST+ tblastn (DNA-level reference-guided pangenome annotation)",
+  "accessions": [
+    "FengHuaYuLu.GCA_045635465.1",
+    "HJML.GCA_045635515.1",
+    "LongHuaShuiMi.GCA_018340835.1",
+    "Lovell.GCF_000346465.2",
+    "RuiYouPan1.GCA_015730445.1",
+    "Sovetskiy.GCA_022343065.3",
+    "TianjinShuiMi.GCA_024337555.1"
+  ],
+  "accession_totals": {
+    "FengHuaYuLu.GCA_045635465.1": 57,
+    "HJML.GCA_045635515.1": 57,
+    "LongHuaShuiMi.GCA_018340835.1": 57,
+    "Lovell.GCF_000346465.2": 56,
+    "RuiYouPan1.GCA_015730445.1": 56,
+    "Sovetskiy.GCA_022343065.3": 56,
+    "TianjinShuiMi.GCA_024337555.1": 57
+  },
+  "pav_classes": {
+    "Core": 56,
+    "Soft-core": 0,
+    "Dispensable": 0,
+    "Private": 0,
+    "Absent": 2
+  },
+  "heaps": {
+    "curve": [
+      {
+        "n_genomes": 1,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 2,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 3,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 4,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 5,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 6,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      },
+      {
+        "n_genomes": 7,
+        "pan_mean": 56,
+        "pan_sd": 0.0,
+        "core_mean": 56,
+        "core_sd": 0.0
+      }
+    ],
+    "kappa": 56.0,
+    "alpha": 0.0,
+    "openness": "closed_or_conserved"
+  },
+  "genes": [
+    {
+      "gene_id": "PpWRKY1",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY10",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 2,
+      "mean_cn": 1.14,
+      "has_cnv": true,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 2,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY11",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY12",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY13",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY14",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY15",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY16",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY17",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY18",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY19",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY2",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY20",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY21",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY22",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY23",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY24",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY25",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY26",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY27",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY28",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY29",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY3",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 2,
+      "mean_cn": 1.43,
+      "has_cnv": true,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 2,
+        "HJML.GCA_045635515.1": 2,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 2
+      }
+    },
+    {
+      "gene_id": "PpWRKY30",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY31",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY32",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY33",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY34",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY35",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY36",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY37",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY38",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY39",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY4",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY40",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY41",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY42",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY43",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY44",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY45",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY46",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "LongHuaShuiMi.GCA_018340835.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY47",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY48",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY49",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY5",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY50",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY51",
+      "pav_class": "Absent",
+      "present_accessions": 0,
+      "total_accessions": 7,
+      "presence_pct": 0.0,
+      "min_cn": 0,
+      "max_cn": 0,
+      "mean_cn": 0,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 0,
+        "HJML.GCA_045635515.1": 0,
+        "LongHuaShuiMi.GCA_018340835.1": 0,
+        "Lovell.GCF_000346465.2": 0,
+        "RuiYouPan1.GCA_015730445.1": 0,
+        "Sovetskiy.GCA_022343065.3": 0,
+        "TianjinShuiMi.GCA_024337555.1": 0
+      }
+    },
+    {
+      "gene_id": "PpWRKY52",
+      "pav_class": "Absent",
+      "present_accessions": 0,
+      "total_accessions": 7,
+      "presence_pct": 0.0,
+      "min_cn": 0,
+      "max_cn": 0,
+      "mean_cn": 0,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 0,
+        "HJML.GCA_045635515.1": 0,
+        "LongHuaShuiMi.GCA_018340835.1": 0,
+        "Lovell.GCF_000346465.2": 0,
+        "RuiYouPan1.GCA_015730445.1": 0,
+        "Sovetskiy.GCA_022343065.3": 0,
+        "TianjinShuiMi.GCA_024337555.1": 0
+      }
+    },
+    {
+      "gene_id": "PpWRKY53",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY54",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY55",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY56",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY57",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY58",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY6",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY7",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY8",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    },
+    {
+      "gene_id": "PpWRKY9",
+      "pav_class": "Core",
+      "present_accessions": 7,
+      "total_accessions": 7,
+      "presence_pct": 100.0,
+      "min_cn": 1,
+      "max_cn": 1,
+      "mean_cn": 1,
+      "has_cnv": false,
+      "internal_stop_accessions": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ],
+      "copy_numbers": {
+        "FengHuaYuLu.GCA_045635465.1": 1,
+        "HJML.GCA_045635515.1": 1,
+        "LongHuaShuiMi.GCA_018340835.1": 1,
+        "Lovell.GCF_000346465.2": 1,
+        "RuiYouPan1.GCA_015730445.1": 1,
+        "Sovetskiy.GCA_022343065.3": 1,
+        "TianjinShuiMi.GCA_024337555.1": 1
+      }
+    }
+  ],
+  "cnv_hotspots": [
+    {
+      "gene_id": "PpWRKY10",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpWRKY3",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpWRKY51",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    },
+    {
+      "gene_id": "PpWRKY52",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    }
+  ],
+  "stop_alleles": [
+    {
+      "gene_id": "PpWRKY12",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY20",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY21",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY24",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY27",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY28",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY30",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY32",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY33",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY36",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY37",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY39",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY4",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY42",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY46",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "LongHuaShuiMi.GCA_018340835.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY49",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY5",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY50",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY53",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY55",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY56",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY7",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY8",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY9",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    }
+  ]
+}

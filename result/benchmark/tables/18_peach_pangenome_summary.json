@@ -1,0 +1,216 @@
+{
+  "mode": "assemblies",
+  "scan_engine": "NCBI BLAST+ tblastn (DNA-level reference-guided pangenome annotation)",
+  "n_accessions": 7,
+  "accessions": [
+    "FengHuaYuLu.GCA_045635465.1",
+    "HJML.GCA_045635515.1",
+    "LongHuaShuiMi.GCA_018340835.1",
+    "Lovell.GCF_000346465.2",
+    "RuiYouPan1.GCA_015730445.1",
+    "Sovetskiy.GCA_022343065.3",
+    "TianjinShuiMi.GCA_024337555.1"
+  ],
+  "accession_totals": {
+    "FengHuaYuLu.GCA_045635465.1": 57,
+    "HJML.GCA_045635515.1": 57,
+    "LongHuaShuiMi.GCA_018340835.1": 57,
+    "Lovell.GCF_000346465.2": 56,
+    "RuiYouPan1.GCA_015730445.1": 56,
+    "Sovetskiy.GCA_022343065.3": 56,
+    "TianjinShuiMi.GCA_024337555.1": 57
+  },
+  "reference_family_size": 58,
+  "pav_classes": {
+    "Core": 56,
+    "Soft-core": 0,
+    "Dispensable": 0,
+    "Private": 0,
+    "Absent": 2
+  },
+  "cnv_variable_count": 4,
+  "internal_stop_allele_count": 24,
+  "heaps_alpha": 0.0,
+  "heaps_kappa": 56.0,
+  "heaps_openness": "closed_or_conserved",
+  "cnv_hotspots": [
+    {
+      "gene_id": "PpWRKY10",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpWRKY3",
+      "pav_class": "Core",
+      "min_cn": 1,
+      "max_cn": 2,
+      "present_ratio": "7/7"
+    },
+    {
+      "gene_id": "PpWRKY51",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    },
+    {
+      "gene_id": "PpWRKY52",
+      "pav_class": "Absent",
+      "min_cn": 0,
+      "max_cn": 0,
+      "present_ratio": "0/7"
+    }
+  ],
+  "stop_alleles": [
+    {
+      "gene_id": "PpWRKY12",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY20",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY21",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY24",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY27",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY28",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY30",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY32",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY33",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY36",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY37",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    },
+    {
+      "gene_id": "PpWRKY39",
+      "accessions_with_internal_stop": [
+        "FengHuaYuLu.GCA_045635465.1",
+        "HJML.GCA_045635515.1",
+        "LongHuaShuiMi.GCA_018340835.1",
+        "Lovell.GCF_000346465.2",
+        "RuiYouPan1.GCA_015730445.1",
+        "Sovetskiy.GCA_022343065.3",
+        "TianjinShuiMi.GCA_024337555.1"
+      ]
+    }
+  ],
+  "matrix_tsv_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/pangenome_ppwrky_7/cache/V2_pangenome/pangenome_pav_matrix.tsv",
+  "plot_data_path": "/Users/lixiang/Work/01_projects/62_GeneKin/result/benchmark/projects/pangenome_ppwrky_7/cache/V2_pangenome/pangenome_plot_data.json",
+  "runtime_sec": 108.41,
+  "total_dna_gb": 1.65
+}

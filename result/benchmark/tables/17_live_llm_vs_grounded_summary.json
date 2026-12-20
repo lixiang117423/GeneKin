@@ -1,0 +1,19 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "total_queries": 32,
+  "factual_queries": 28,
+  "bare_factual_exact_match": 6,
+  "bare_factual_exact_pct": 21.4,
+  "bare_factual_hallucinated": 12,
+  "bare_factual_hallucination_pct": 42.9,
+  "bare_factual_abstained": 12,
+  "grounded_factual_exact_match": 28,
+  "grounded_factual_exact_pct": 100.0,
+  "grounded_total_exact_match": 32,
+  "grounded_total_exact_pct": 100.0,
+  "grounded_live_llm_calls": 32,
+  "grounded_citation_rate_pct": 100.0,
+  "bare_mean_latency_ms": 6747.0,
+  "grounded_mean_latency_ms": 3686.9
+}
