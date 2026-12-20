@@ -5,6 +5,14 @@ All notable changes to **GeneKin** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-20
+
+### Added
+- **Desktop Release Polish & Native macOS Bundles**:
+  - Integrated `tauri-plugin-dialog` (`@tauri-apps/plugin-dialog`) so every custom input field in the desktop app opens the native macOS/Windows file picker.
+  - Hardened Rust Sidecar Python resolution (`lib.rs`) and added automatic frontend `/health` reconnection so double-clicking `GeneKin.app` launches the local FastAPI engine automatically.
+  - Generated 1024×1024 phylogenetic-branch application icons (`icon.png` and macOS `icon.icns`) and verified release builds (`GeneKin.app` and `GeneKin_0.4.1_aarch64.dmg`).
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Cpu,
   FlaskConical,
+  FolderOpen,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { GeneKinApiClient } from "./api/client";
 import { CompositeFigureCanvas } from "./components/CompositeFigureCanvas";
 import { ExtraFigurePanel } from "./components/ExtraFigurePanel";
@@ -151,6 +153,32 @@ export default function App() {
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+
+  // 桌面版冷启动时 Rust Sidecar 约需 1-2 秒拉起 FastAPI，未连接期间自动轻量重试
+  useEffect(() => {
+    if (connected) return;
+    const timer = window.setInterval(() => {
+      void bootstrap();
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [connected, bootstrap]);
+
+  const pickFile = async (
+    field: "protein_fasta" | "gff3" | "hmm_profile" | "cds_fasta" | "promoter_fasta" | "expression_matrix",
+    extensions: string[]
+  ) => {
+    try {
+      const selected = await openFileDialog({
+        multiple: false,
+        filters: [{ name: field, extensions }],
+      });
+      if (typeof selected === "string" && selected) {
+        setCustomForm((f) => ({ ...f, [field]: selected }));
+      }
+    } catch {
+      // 浏览器调试模式不支持 Tauri 原生对话框时保持手动输入可用
+    }
+  };
 
   const selectProject = useCallback(
     async (projectId: string) => {
@@ -474,42 +502,35 @@ export default function App() {
                         className="rounded px-2 py-1 surface-card"
                       />
                     </div>
-                    <input
-                      value={customForm.protein_fasta}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, protein_fasta: e.target.value }))}
-                      placeholder="蛋白 FASTA 绝对路径 (必需)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
-                    <input
-                      value={customForm.gff3}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, gff3: e.target.value }))}
-                      placeholder="GFF3 注释绝对路径 (可选)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
-                    <input
-                      value={customForm.hmm_profile}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, hmm_profile: e.target.value }))}
-                      placeholder="Pfam HMM 文件路径 (可选)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
-                    <input
-                      value={customForm.cds_fasta}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, cds_fasta: e.target.value }))}
-                      placeholder="CDS FASTA 路径 (M7 Ka/Ks 可选)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
-                    <input
-                      value={customForm.promoter_fasta}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, promoter_fasta: e.target.value }))}
-                      placeholder="2kb 启动子 FASTA 路径 (M8 可选)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
-                    <input
-                      value={customForm.expression_matrix}
-                      onChange={(e) => setCustomForm((f) => ({ ...f, expression_matrix: e.target.value }))}
-                      placeholder="TPM 表达矩阵 TSV/CSV (M9 可选)"
-                      className="w-full rounded px-2 py-1 surface-card"
-                    />
+                    {(
+                      [
+                        ["protein_fasta", "蛋白 FASTA (必需)", ["fa", "faa", "fasta"]],
+                        ["gff3", "GFF3 注释 (可选)", ["gff3", "gff"]],
+                        ["hmm_profile", "Pfam HMM (可选)", ["hmm"]],
+                        ["cds_fasta", "CDS FASTA (M7 可选)", ["fna", "fa", "fasta"]],
+                        ["promoter_fasta", "2kb 启动子 (M8 可选)", ["fna", "fa", "fasta"]],
+                        ["expression_matrix", "TPM 表达矩阵 (M9 可选)", ["tsv", "csv", "txt"]],
+                      ] as const
+                    ).map(([field, placeholder, exts]) => (
+                      <div key={field} className="flex items-center gap-1">
+                        <input
+                          value={customForm[field]}
+                          onChange={(e) =>
+                            setCustomForm((f) => ({ ...f, [field]: e.target.value }))
+                          }
+                          placeholder={placeholder}
+                          className="min-w-0 flex-1 rounded px-2 py-1 surface-card"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void pickFile(field, [...exts])}
+                          className="shrink-0 rounded px-1.5 py-1 surface-card hover:opacity-80"
+                          title="打开系统文件选择器"
+                        >
+                          <FolderOpen size={12} />
+                        </button>
+                      </div>
+                    ))}
                     <button
                       type="button"
                       onClick={() => void handleCreateCustom()}
