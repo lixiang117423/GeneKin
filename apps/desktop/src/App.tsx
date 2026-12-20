@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { GeneKinApiClient } from "./api/client";
 import { CompositeFigureCanvas } from "./components/CompositeFigureCanvas";
+import { ExtraFigurePanel } from "./components/ExtraFigurePanel";
 import type {
   AIInterpretResponse,
   AIProviderConfig,
@@ -81,6 +82,23 @@ export default function App() {
   const [dag, setDag] = useState<DAGRunStatus | null>(null);
   const [plots, setPlots] = useState<PlotSpec[]>([]);
   const [compositeData, setCompositeData] = useState<CompositePlotData | null>(null);
+  const [extraPlotData, setExtraPlotData] = useState<Record<string, Record<string, unknown>>>({});
+  const [activeFigureId, setActiveFigureId] = useState<
+    "fig1_composite" | "fig3_circos" | "fig5_kaks" | "fig6_promoter_expr"
+  >("fig1_composite");
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customForm, setCustomForm] = useState({
+    name: "",
+    species_name: "Arabidopsis thaliana",
+    family_name: "WRKY",
+    pfam_id: "PF03106",
+    protein_fasta: "",
+    gff3: "",
+    hmm_profile: "",
+    cds_fasta: "",
+    promoter_fasta: "",
+    expression_matrix: "",
+  });
 
   const [selectedStep, setSelectedStep] = useState<StepId>("M1");
   const [centerTab, setCenterTab] = useState<"overview" | "canvas" | "table" | "tools">("overview");
@@ -127,16 +145,24 @@ export default function App() {
 
   const selectProject = useCallback(
     async (projectId: string) => {
-      const [meta, dagState, plotList, plotData] = await Promise.all([
+      const [meta, dagState, plotList, plotData, fig3, fig5, fig6] = await Promise.all([
         api.getProject(projectId),
         api.getDag(projectId),
         api.listPlots(projectId),
         api.getPlotData(projectId, "fig1_composite"),
+        api.getPlotData(projectId, "fig3_circos"),
+        api.getPlotData(projectId, "fig5_kaks"),
+        api.getPlotData(projectId, "fig6_promoter_expr"),
       ]);
       setActiveProject(meta);
       setDag(dagState);
       setPlots(plotList);
       setCompositeData(plotData);
+      setExtraPlotData({
+        fig3_circos: fig3 as unknown as Record<string, unknown>,
+        fig5_kaks: fig5 as unknown as Record<string, unknown>,
+        fig6_promoter_expr: fig6 as unknown as Record<string, unknown>,
+      });
       setAiResult(null);
 
       if (wsRef.current) {
@@ -155,18 +181,51 @@ export default function App() {
     await selectProject(created.project_id);
   };
 
+  const handleCreateCustom = async () => {
+    const assets: Array<{ role: string; path: string }> = [];
+    const pairs: Array<[string, string]> = [
+      ["protein_fasta", customForm.protein_fasta],
+      ["gff3", customForm.gff3],
+      ["hmm_profile", customForm.hmm_profile],
+      ["cds_fasta", customForm.cds_fasta],
+      ["promoter_fasta", customForm.promoter_fasta],
+      ["expression_matrix", customForm.expression_matrix],
+    ];
+    for (const [role, p] of pairs) {
+      if (p.trim()) assets.push({ role, path: p.trim() });
+    }
+    const created = await api.createCustomProject({
+      name: customForm.name.trim() || `${customForm.species_name} ${customForm.family_name}`,
+      species_name: customForm.species_name.trim(),
+      family_name: customForm.family_name.trim(),
+      pfam_ids: customForm.pfam_id.trim() ? [customForm.pfam_id.trim()] : [],
+      assets,
+    });
+    setShowCustomForm(false);
+    await bootstrap();
+    await selectProject(created.project_id);
+  };
+
   const handleRunAll = async (force = false) => {
     if (!activeProject) return;
     setRunning(true);
     try {
       const result = await api.runPipeline(activeProject.project_id, undefined, force);
       setDag(result);
-      const [updatedProjects, plotData] = await Promise.all([
+      const [updatedProjects, plotData, fig3, fig5, fig6] = await Promise.all([
         api.listProjects(),
         api.getPlotData(activeProject.project_id, "fig1_composite"),
+        api.getPlotData(activeProject.project_id, "fig3_circos"),
+        api.getPlotData(activeProject.project_id, "fig5_kaks"),
+        api.getPlotData(activeProject.project_id, "fig6_promoter_expr"),
       ]);
       setProjects(updatedProjects);
       setCompositeData(plotData);
+      setExtraPlotData({
+        fig3_circos: fig3 as unknown as Record<string, unknown>,
+        fig5_kaks: fig5 as unknown as Record<string, unknown>,
+        fig6_promoter_expr: fig6 as unknown as Record<string, unknown>,
+      });
       const aiResp = await api.interpretAI(activeProject.project_id, "global", "", provider);
       setAiResult(aiResp);
     } finally {
@@ -223,16 +282,20 @@ export default function App() {
     setPlots((prev) => prev.map((p) => (p.figure_id === updated.figure_id ? updated : p)));
   };
 
-  const handleExportPlot = async (fmt: "pdf" | "svg" | "png") => {
-    if (!activeProject || plots.length === 0) return;
-    const primary = plots[0];
-    const blob = await api.downloadPlotExport(activeProject.project_id, primary.figure_id, fmt);
+  const handleExportPlotById = async (figureId: string, fmt: "pdf" | "svg" | "png") => {
+    if (!activeProject) return;
+    const blob = await api.downloadPlotExport(activeProject.project_id, figureId, fmt);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${activeProject.family_name}_${primary.figure_id}.${fmt}`;
+    a.download = `${activeProject.family_name}_${figureId}.${fmt}`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportPlot = async (fmt: "pdf" | "svg" | "png") => {
+    if (plots.length === 0) return;
+    await handleExportPlotById(plots[0].figure_id, fmt);
   };
 
   const activeStepRecord = dag?.steps.find((s) => s.step_id === selectedStep) ?? null;
@@ -329,20 +392,98 @@ export default function App() {
           >
             <div className="space-y-4">
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between gap-1">
                   <span className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                     项目工作区
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleCreateDemo()}
-                    disabled={!connected}
-                    className="rounded-md px-2 py-1 text-xs font-medium text-white disabled:opacity-40"
-                    style={{ backgroundColor: "var(--accent)" }}
-                  >
-                    + 拟南芥 WRKY 示例
-                  </button>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomForm((v) => !v)}
+                      disabled={!connected}
+                      className="rounded-md px-2 py-1 text-xs surface-card disabled:opacity-40"
+                    >
+                      + 自定义
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleCreateDemo()}
+                      disabled={!connected}
+                      className="rounded-md px-2 py-1 text-xs font-medium text-white disabled:opacity-40"
+                      style={{ backgroundColor: "var(--accent)" }}
+                    >
+                      WRKY 示例
+                    </button>
+                  </div>
                 </div>
+                {showCustomForm && (
+                  <div className="mb-2 space-y-1.5 rounded-lg p-2 text-xs surface-card">
+                    <input
+                      value={customForm.name}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, name: e.target.value }))}
+                      placeholder="项目名称"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <div className="grid grid-cols-2 gap-1">
+                      <input
+                        value={customForm.species_name}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, species_name: e.target.value }))}
+                        placeholder="物种拉丁名"
+                        className="rounded px-2 py-1 surface-card"
+                      />
+                      <input
+                        value={customForm.family_name}
+                        onChange={(e) => setCustomForm((f) => ({ ...f, family_name: e.target.value }))}
+                        placeholder="家族名"
+                        className="rounded px-2 py-1 surface-card"
+                      />
+                    </div>
+                    <input
+                      value={customForm.protein_fasta}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, protein_fasta: e.target.value }))}
+                      placeholder="蛋白 FASTA 绝对路径 (必需)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <input
+                      value={customForm.gff3}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, gff3: e.target.value }))}
+                      placeholder="GFF3 注释绝对路径 (可选)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <input
+                      value={customForm.hmm_profile}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, hmm_profile: e.target.value }))}
+                      placeholder="Pfam HMM 文件路径 (可选)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <input
+                      value={customForm.cds_fasta}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, cds_fasta: e.target.value }))}
+                      placeholder="CDS FASTA 路径 (M7 Ka/Ks 可选)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <input
+                      value={customForm.promoter_fasta}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, promoter_fasta: e.target.value }))}
+                      placeholder="2kb 启动子 FASTA 路径 (M8 可选)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <input
+                      value={customForm.expression_matrix}
+                      onChange={(e) => setCustomForm((f) => ({ ...f, expression_matrix: e.target.value }))}
+                      placeholder="TPM 表达矩阵 TSV/CSV (M9 可选)"
+                      className="w-full rounded px-2 py-1 surface-card"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleCreateCustom()}
+                      className="w-full rounded-md py-1 font-medium text-white"
+                      style={{ backgroundColor: "var(--accent)" }}
+                    >
+                      创建并载入项目
+                    </button>
+                  </div>
+                )}
                 <div className="space-y-1">
                   {projects.length === 0 ? (
                     <p className="rounded-lg p-2.5 text-xs" style={{ backgroundColor: "var(--bg-subtle)", color: "var(--text-secondary)" }}>
@@ -594,14 +735,51 @@ export default function App() {
             )}
 
             {centerTab === "canvas" && primaryPlot && (
-              <CompositeFigureCanvas
-                spec={primaryPlot}
-                data={compositeData}
-                onSwitchPalette={(pal) => void handleSwitchPalette(pal)}
-                onSwitchWidth={(preset) => void handleSwitchWidthPreset(preset)}
-                onBootstrapChange={(v) => void handleBootstrapChange(v)}
-                onExport={handleExportPlot}
-              />
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["fig1_composite", "Fig 1 五合一主图"],
+                      ["fig3_circos", "Fig 3 染色体与复制"],
+                      ["fig5_kaks", "Fig 5 Ka/Ks 与 Ks"],
+                      ["fig6_promoter_expr", "Fig 6 启动子元件"],
+                    ] as const
+                  ).map(([fid, label]) => (
+                    <button
+                      key={fid}
+                      type="button"
+                      onClick={() => setActiveFigureId(fid)}
+                      className="rounded-lg px-3 py-1.5 text-xs font-medium surface-card"
+                      style={{
+                        borderColor: activeFigureId === fid ? "var(--accent)" : undefined,
+                        color: activeFigureId === fid ? "var(--accent)" : "var(--text-secondary)",
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {activeFigureId === "fig1_composite" ? (
+                  <CompositeFigureCanvas
+                    spec={primaryPlot}
+                    data={compositeData}
+                    onSwitchPalette={(pal) => void handleSwitchPalette(pal)}
+                    onSwitchWidth={(preset) => void handleSwitchWidthPreset(preset)}
+                    onBootstrapChange={(v) => void handleBootstrapChange(v)}
+                    onExport={handleExportPlot}
+                  />
+                ) : (
+                  <ExtraFigurePanel
+                    figureId={activeFigureId}
+                    title={
+                      plots.find((p) => p.figure_id === activeFigureId)?.title ?? activeFigureId
+                    }
+                    data={extraPlotData[activeFigureId] ?? null}
+                    onExport={handleExportPlotById}
+                  />
+                )}
+              </div>
             )}
 
             {centerTab === "table" && (

@@ -67,6 +67,11 @@ def assemble_grounded_context(
                 "confirmed_faa",
                 "rooted_newick_path",
                 "composite_data_path",
+                "synteny_pairs_path",
+                "synteny_plot_data_path",
+                "kaks_plot_data_path",
+                "promoter_plot_data_path",
+                "expression_plot_data_path",
             )
         }
         facts[step_id.value] = clean_summary
@@ -134,6 +139,42 @@ def assemble_grounded_context(
                     step_id="M5",
                     label="外显子数区间",
                     value=f"{record.summary.get('min_exons', 0)}–{record.summary.get('max_exons', 0)}",
+                )
+            )
+        if step_id == StepId.M6_SYNTENY and "dominant_duplication_mode" in record.summary:
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M6.dominant_mode",
+                    step_id="M6",
+                    label="主导复制模式",
+                    value=record.summary["dominant_duplication_mode"],
+                )
+            )
+        if step_id == StepId.M7_SELECTION and record.summary.get("cds_available"):
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M7.kaks_median",
+                    step_id="M7",
+                    label="有效 Ka/Ks 中位数",
+                    value=record.summary.get("kaks_median"),
+                )
+            )
+        if step_id == StepId.M8_PROMOTER and record.summary.get("promoter_available"):
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M8.promoter_gc",
+                    step_id="M8",
+                    label="启动子实测 GC%",
+                    value=f"{record.summary.get('gc_content_pct', 0)}%",
+                )
+            )
+        if step_id == StepId.M9_EXPRESSION and record.summary.get("expression_available"):
+            citations.append(
+                EvidenceCitation(
+                    ref_id="M9.paralog_pairs",
+                    step_id="M9",
+                    label="旁系表达分类对数",
+                    value=record.summary.get("evaluated_paralog_pairs", 0),
                 )
             )
 

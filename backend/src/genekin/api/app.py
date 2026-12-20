@@ -29,7 +29,12 @@ from genekin.contracts.workspace import (
 )
 from genekin.engine.dag_runner import DAGRunner, STEP_SPECS, compute_file_hashes
 from genekin.engine.tool_detector import ToolInfo, detect_all_tools
-from genekin.plotting.composite_renderer import render_composite_figure
+from genekin.plotting import (
+    render_composite_figure,
+    render_kaks_figure,
+    render_promoter_figure,
+    render_synteny_figure,
+)
 from genekin.storage.sqlite_store import SQLiteStore
 
 
@@ -80,6 +85,8 @@ def _locate_demo_assets() -> list[InputAsset]:
         ("protein_fasta", demo_dir / "AtWRKY_TAIR10_proteins.faa"),
         ("gff3", demo_dir / "AtWRKY_TAIR10_genes.gff3"),
         ("hmm_profile", demo_dir / "PF03106_WRKY.hmm"),
+        ("cds_fasta", demo_dir / "AtWRKY_TAIR10_cds.fna"),
+        ("promoter_fasta", demo_dir / "AtWRKY_TAIR10_promoters_2kb.fna"),
     )
     for role, file_path in mappings:
         if file_path.is_file():
@@ -215,14 +222,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
         return updated
 
+    _PLOT_DATA_MAP: dict[str, tuple[str, str]] = {
+        "fig1_composite": ("M5_structure", "composite_data.json"),
+        "fig3_circos": ("M6_synteny", "synteny_plot_data.json"),
+        "fig5_kaks": ("M7_selection", "kaks_plot_data.json"),
+        "fig6_promoter_expr": ("M8_promoter", "promoter_plot_data.json"),
+    }
+
     @app.get("/projects/{project_id}/plots/{figure_id}/data")
     async def get_plot_data(project_id: str, figure_id: str) -> dict[str, Any]:
         project = store.get_project(project_id)
         if project is None:
             raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
-        if figure_id != "fig1_composite":
+        target = _PLOT_DATA_MAP.get(figure_id)
+        if target is None:
             return {"figure_id": figure_id, "ready": False}
-        data_file = Path(project.workspace_dir) / "cache" / "M5_structure" / "composite_data.json"
+        data_file = Path(project.workspace_dir) / "cache" / target[0] / target[1]
         if not data_file.is_file():
             return {"figure_id": figure_id, "ready": False}
         payload = json.loads(data_file.read_text(encoding="utf-8"))
@@ -241,12 +256,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         spec = store.get_plot_spec(project_id, figure_id)
         if spec is None:
             raise HTTPException(status_code=404, detail=f"PlotSpec not found: {figure_id}")
-        data_file = Path(project.workspace_dir) / "cache" / "M5_structure" / "composite_data.json"
+        target = _PLOT_DATA_MAP.get(figure_id)
+        if target is None:
+            raise HTTPException(status_code=400, detail=f"Export not yet supported for {figure_id}")
+        data_file = Path(project.workspace_dir) / "cache" / target[0] / target[1]
         if not data_file.is_file():
-            raise HTTPException(status_code=409, detail="M5 composite_data.json not ready; run pipeline first.")
-        composite_data = json.loads(data_file.read_text(encoding="utf-8"))
+            raise HTTPException(status_code=409, detail=f"Plot source data not ready for {figure_id}; run pipeline first.")
+        plot_data = json.loads(data_file.read_text(encoding="utf-8"))
         out_path = Path(project.workspace_dir) / "plots" / f"{figure_id}.{fmt}"
-        await asyncio.to_thread(render_composite_figure, composite_data, spec, out_path, fmt)
+        renderer_map = {
+            "fig1_composite": render_composite_figure,
+            "fig3_circos": render_synteny_figure,
+            "fig5_kaks": render_kaks_figure,
+            "fig6_promoter_expr": render_promoter_figure,
+        }
+        await asyncio.to_thread(renderer_map[figure_id], plot_data, spec, out_path, fmt)
         media_map = {
             "pdf": "application/pdf",
             "svg": "image/svg+xml",

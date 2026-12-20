@@ -74,6 +74,23 @@ export class GeneKinApiClient {
     });
   }
 
+  createCustomProject(payload: {
+    name: string;
+    species_name: string;
+    family_name: string;
+    pfam_ids: string[];
+    assets: Array<{ role: string; path: string }>;
+  }): Promise<ProjectMetadata> {
+    return this.request("/projects", {
+      method: "POST",
+      body: JSON.stringify({
+        ...payload,
+        mode: "plant",
+        use_demo_dataset: false,
+      }),
+    });
+  }
+
   getProject(projectId: string): Promise<ProjectMetadata> {
     return this.request(`/projects/${projectId}`);
   }

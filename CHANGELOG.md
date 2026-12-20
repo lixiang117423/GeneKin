@@ -5,6 +5,18 @@ All notable changes to **GeneKin** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- **Milestone 1B (Complete Single-Genome M1–M9 Pipeline, Custom Import & Multi-Figure Vector Export)**:
+  - **Datasets (`docs/DATASETS.md` & `examples/atwrky_tair10/`)**: Registered TAIR10 single-genome and Igolkina et al. (2025, *Nature Genetics*, ENA `PRJEB73474`) 27-genome *A. thaliana* pangenome benchmarks; extracted real 72/72 *AtWRKY* TAIR10 CDS and 5'-upstream 2 kb promoters with MD5/SHA-256 checksums.
+  - **M6 (`m6_synteny.py`)**: Integrated DIAMOND/BLAST+ family self-alignment, chromosomal mapping, intraspecific synteny links, and 5-mode duplication classification (WGD/Segmental, TD, PD, DSD, Singleton).
+  - **M7 (`m7_selection.py`)**: Implemented zero-ParaAT/zero-KaKs_Calculator green-zone Python protein-guided codon back-translation + Nei-Gojobori (1986) JC-corrected `Ka/Ks`, with `G5` guardrail separating WGD anchors (`Ks` median `0.9246`) and flagging `Ks > 2.0` saturation.
+  - **M8 (`m8_promoter.py`)**: Implemented `G6` low-complexity/SSR masking, real promoter GC% calibration (`31.89%` on TAIR10 *AtWRKY*), and open 4-category plant cis-element scanning (Light/Hormone/Stress/Development; `W-box` top hit with 207 sites).
+  - **M9 (`m9_expression.py`)**: Implemented optional TPM/FPKM expression alignment, Yanai `Tau` tissue specificity, and 4-way paralog divergence classifier (`Balanced`, `Dominance`, `Specialized`, `Diverged`).
+  - **Frontend & Vector Plotting (`extra_renderers.py`, `ExtraFigurePanel.tsx`, `App.tsx`)**: Added custom local-file project wizard (FASTA/GFF3/HMM/CDS/Promoter/TPM) and 4-figure interactive switcher with true-vector PDF/SVG/600 DPI PNG export (`fig1_composite`, `fig3_circos`, `fig5_kaks`, `fig6_promoter_expr`).
+  - **Verification**: Passed 6/6 `pytest`, frontend `tsc/vite build`, 4-figure `pdfinfo` checks, and live DeepSeek full M1–M8 interpretation.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

@@ -50,7 +50,7 @@ def test_atwrky_demo_end_to_end_dag_plot_and_ai(client: TestClient) -> None:
     assert create_resp.status_code == 200
     proj = create_resp.json()
     project_id = proj["project_id"]
-    assert len(proj["assets"]) == 3
+    assert len(proj["assets"]) == 5
 
     # 2. 首次一键运行全部 9 步
     run_resp = client.post(f"/projects/{project_id}/run", json={"force": False})

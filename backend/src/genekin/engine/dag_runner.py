@@ -29,6 +29,10 @@ from genekin.contracts.workspace import ProjectMetadata
 from genekin.modules.m2_identify import run_m2_identify
 from genekin.modules.m4_phylogeny import run_m4_phylogeny
 from genekin.modules.m5_structure import run_m5_structure
+from genekin.modules.m6_synteny import run_m6_synteny
+from genekin.modules.m7_selection import run_m7_selection
+from genekin.modules.m8_promoter import run_m8_promoter
+from genekin.modules.m9_expression import run_m9_expression
 from genekin.storage.sqlite_store import SQLiteStore
 
 EventPublisher = Callable[[PipelineEvent], Awaitable[None]]
@@ -452,17 +456,12 @@ class DAGRunner:
             return run_m4_phylogeny(project, cache_root / "M4_phylogeny")
         if step_id == StepId.M5_STRUCTURE:
             return run_m5_structure(project, cache_root / "M5_structure")
-
-        # M6-M9 契约就绪（将在 Milestone 1B 接实共线性、Ka/Ks、启动子与表达四分类）
-        step_dir = cache_root / f"{step_id.value}_stage"
-        step_dir.mkdir(parents=True, exist_ok=True)
-        spec = STEP_SPEC_MAP[step_id]
-        summary: dict[str, Any] = {
-            "implementation_stage": "milestone_1b_planned",
-            "step_title": spec.title,
-            "family_name": project.family_name,
-            "pfam_ids": project.pfam_ids,
-        }
-        meta_file = step_dir / "step_summary.json"
-        meta_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-        return summary, [], [str(meta_file)]
+        if step_id == StepId.M6_SYNTENY:
+            return run_m6_synteny(project, cache_root / "M6_synteny")
+        if step_id == StepId.M7_SELECTION:
+            return run_m7_selection(project, cache_root / "M7_selection")
+        if step_id == StepId.M8_PROMOTER:
+            return run_m8_promoter(project, cache_root / "M8_promoter")
+        if step_id == StepId.M9_EXPRESSION:
+            return run_m9_expression(project, cache_root / "M9_expression")
+        raise ValueError(f"Unsupported step_id: {step_id}")
