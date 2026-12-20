@@ -32,6 +32,7 @@ databases/
 *.fa.fai
 *.fasta.fai
 *.fna
+!examples/**/*.fna
 *.fastq
 *.fastq.gz
 *.bam
