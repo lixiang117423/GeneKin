@@ -5,6 +5,18 @@ All notable changes to **GeneKin** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- **Milestone 2 (One-Click Delivery Center, Manuscript Drafting & Local Deterministic MCP Server)**:
+  - **Excel Exporter (`exports/excel_exporter.py`)**: Styled multi-sheet workbook (`说明`, `M2_Members`, `M3_Properties`, `M6_Synteny`, `M7_KaKs`, `M8_Promoters`, optional `M9_Expression`) with frozen header row, auto-filter, no merged cells, and low-saturation formatting.
+  - **RO-Crate v1.1 Provenance (`exports/ro_crate.py`)**: JSON-LD provenance graph recording input MD5/SHA-256 checksums, live tool versions, 3-tier license zones, guardrail reports, and cache keys.
+  - **Apple HIG Single-File HTML Report (`exports/report_builder.py`)**: Self-contained offline HTML report with collapsible sidebar TOC, light/dark adaptive palette, 2x2 provenance bento grids, inline 300 DPI figures with lightbox zoom, auto-paginated tables (>5 rows), and zero external links (verified `OK` via `check_html_report.py`).
+  - **Bilingual Manuscript Generator (`exports/manuscript_draft.py`)**: Deterministic Chinese & English *Materials & Methods*, *Results*, and BibTeX generator with optional live LLM academic polishing strictly anchored to grounded facts (verified live with DeepSeek).
+  - **Local Deterministic MCP Server (`mcp_server.py`)**: Standard JSON-RPC 2.0 stdio MCP server exposing 6 deterministic tools (`genekin_detect_tools`, `genekin_create_demo_project`, `genekin_run_pipeline`, `genekin_get_grounded_context`, `genekin_export_bundle`, `genekin_generate_manuscript`).
+  - **Desktop UI (`App.tsx`)**: Added "一键交付 & 写作" tab for one-click HTML/Excel/RO-Crate download and bilingual Methods/Results generation.
+  - **Verification**: Passed 8/8 `pytest`, `tsc --noEmit && vite build`, `check_html_report.py` (`OK`), and live DeepSeek polishing check.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added

@@ -101,7 +101,16 @@ export default function App() {
   });
 
   const [selectedStep, setSelectedStep] = useState<StepId>("M1");
-  const [centerTab, setCenterTab] = useState<"overview" | "canvas" | "table" | "tools">("overview");
+  const [centerTab, setCenterTab] = useState<"overview" | "canvas" | "table" | "deliver" | "tools">("overview");
+  const [draftLang, setDraftLang] = useState<"zh" | "en">("zh");
+  const [manuscriptDraft, setManuscriptDraft] = useState<{
+    mode: string;
+    language: string;
+    methods: string;
+    results: string;
+    bibtex: string;
+  } | null>(null);
+  const [draftLoading, setDraftLoading] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [running, setRunning] = useState(false);
@@ -296,6 +305,33 @@ export default function App() {
   const handleExportPlot = async (fmt: "pdf" | "svg" | "png") => {
     if (plots.length === 0) return;
     await handleExportPlotById(plots[0].figure_id, fmt);
+  };
+
+  const handleExportBundleItem = async (kind: "excel" | "ro-crate" | "html-report") => {
+    if (!activeProject) return;
+    const blob = await api.downloadProjectExport(activeProject.project_id, kind);
+    const extMap = {
+      excel: `${activeProject.family_name}_summary.xlsx`,
+      "ro-crate": "ro-crate-metadata.json",
+      "html-report": `${activeProject.family_name}_report.html`,
+    };
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = extMap[kind];
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleGenerateDraft = async () => {
+    if (!activeProject) return;
+    setDraftLoading(true);
+    try {
+      const res = await api.generateManuscriptDraft(activeProject.project_id, draftLang, provider);
+      setManuscriptDraft(res);
+    } finally {
+      setDraftLoading(false);
+    }
   };
 
   const activeStepRecord = dag?.steps.find((s) => s.step_id === selectedStep) ?? null;
@@ -594,6 +630,7 @@ export default function App() {
                   ["overview", "模块概览与质控"],
                   ["canvas", "交互画布 (PlotSpec)"],
                   ["table", "三线数据表"],
+                  ["deliver", "一键交付 & 写作"],
                   ["tools", "本地生信引擎"],
                 ] as const
               ).map(([tabId, label]) => (
@@ -820,6 +857,96 @@ export default function App() {
                     </table>
                   </div>
                 )}
+              </div>
+            )}
+
+            {centerTab === "deliver" && (
+              <div className="space-y-4">
+                <div className="rounded-xl p-4 surface-card">
+                  <h2 className="text-sm font-semibold">一键导出科研交付包</h2>
+                  <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                    全部文件在本地生成，支持直接审阅、投稿附件提交与可复现归档。
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={!activeProject}
+                      onClick={() => void handleExportBundleItem("html-report")}
+                      className="rounded-lg px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
+                      style={{ backgroundColor: "var(--accent)" }}
+                    >
+                      下载 Apple HIG 离线 HTML 报告
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!activeProject}
+                      onClick={() => void handleExportBundleItem("excel")}
+                      className="rounded-lg px-3 py-2 text-xs font-medium surface-card disabled:opacity-40"
+                    >
+                      下载规范多 Sheet Excel 汇总表
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!activeProject}
+                      onClick={() => void handleExportBundleItem("ro-crate")}
+                      className="rounded-lg px-3 py-2 text-xs font-medium surface-card disabled:opacity-40"
+                    >
+                      下载 RO-Crate v1.1 溯源清单
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-xl p-4 surface-card space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-semibold">论文 Materials &amp; Methods / Results 初稿生成</h2>
+                      <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                        严格锚定后端真实统计值；已填 API Key 时自动启用学术润色。
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={draftLang}
+                        onChange={(e) => setDraftLang(e.target.value as "zh" | "en")}
+                        className="rounded-md px-2 py-1 text-xs surface-card"
+                      >
+                        <option value="zh">中文初稿</option>
+                        <option value="en">English Draft</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!activeProject || draftLoading}
+                        onClick={() => void handleGenerateDraft()}
+                        className="rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
+                        style={{ backgroundColor: "var(--accent)" }}
+                      >
+                        {draftLoading ? "生成中..." : "一键生成段落"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {manuscriptDraft && (
+                    <div className="space-y-3 text-xs leading-relaxed">
+                      <div className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
+                        <div className="mb-1 flex items-center justify-between font-semibold">
+                          <span>Materials &amp; Methods</span>
+                          <span className="font-mono text-[10px]" style={{ color: "var(--text-secondary)" }}>
+                            {manuscriptDraft.mode}
+                          </span>
+                        </div>
+                        <p>{manuscriptDraft.methods}</p>
+                      </div>
+                      <div className="rounded-lg p-3" style={{ backgroundColor: "var(--bg-subtle)" }}>
+                        <div className="mb-1 font-semibold">Results</div>
+                        <p>{manuscriptDraft.results}</p>
+                      </div>
+                      <div className="rounded-lg p-3 font-mono text-[11px]" style={{ backgroundColor: "var(--bg-subtle)" }}>
+                        <div className="mb-1 font-sans font-semibold">BibTeX Core References</div>
+                        <pre className="whitespace-pre-wrap">{manuscriptDraft.bibtex}</pre>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

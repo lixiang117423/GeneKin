@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from genekin import __version__
 from genekin.ai.client import assemble_grounded_context, interpret_with_ai
 from genekin.config import Settings, get_settings
-from genekin.contracts.ai import AIInterpretRequest, AIInterpretResponse
+from genekin.contracts.ai import AIInterpretRequest, AIInterpretResponse, AIProviderConfig
 from genekin.contracts.pipeline import DAGRunStatus, PipelineEvent, StepId
 from genekin.contracts.plot import PlotSpec, build_default_plot_specs
 from genekin.contracts.workspace import (
@@ -29,6 +29,12 @@ from genekin.contracts.workspace import (
 )
 from genekin.engine.dag_runner import DAGRunner, STEP_SPECS, compute_file_hashes
 from genekin.engine.tool_detector import ToolInfo, detect_all_tools
+from genekin.exports import (
+    build_manuscript_draft,
+    export_apple_hig_html_report,
+    export_project_excel,
+    export_ro_crate_metadata,
+)
 from genekin.plotting import (
     render_composite_figure,
     render_kaks_figure,
@@ -49,6 +55,13 @@ class PlotSpecPatchRequest(BaseModel):
     """交互式修图或自然语言控图增量更新。"""
 
     patch: dict[str, Any] = Field(default_factory=dict)
+
+
+class ManuscriptDraftRequest(BaseModel):
+    """中英文论文 Methods & Results 草稿生成请求。"""
+
+    language: str = Field(default="zh", pattern="^(zh|en)$")
+    provider: AIProviderConfig | None = None
 
 
 class ConnectionHub:
@@ -303,6 +316,64 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     action["patch"],
                 )
         return response
+
+    @app.post("/projects/{project_id}/exports/excel")
+    async def export_excel_endpoint(project_id: str) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        out_path = Path(project.workspace_dir) / "exports" / f"{project.family_name}_summary.xlsx"
+        await asyncio.to_thread(export_project_excel, project, out_path)
+        return FileResponse(
+            path=str(out_path),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename=out_path.name,
+        )
+
+    @app.post("/projects/{project_id}/exports/ro-crate")
+    async def export_ro_crate_endpoint(project_id: str) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        out_path = Path(project.workspace_dir) / "exports" / "ro-crate-metadata.json"
+        await asyncio.to_thread(export_ro_crate_metadata, project, steps, out_path)
+        return FileResponse(
+            path=str(out_path),
+            media_type="application/ld+json",
+            filename=out_path.name,
+        )
+
+    @app.post("/projects/{project_id}/exports/html-report")
+    async def export_html_report_endpoint(project_id: str) -> FileResponse:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        specs = {s.figure_id: s for s in store.list_plot_specs(project_id)}
+        out_path = Path(project.workspace_dir) / "exports" / f"{project.family_name}_report.html"
+        await asyncio.to_thread(export_apple_hig_html_report, project, steps, specs, out_path)
+        return FileResponse(
+            path=str(out_path),
+            media_type="text/html; charset=utf-8",
+            filename=out_path.name,
+        )
+
+    @app.post("/projects/{project_id}/manuscript/draft")
+    async def manuscript_draft_endpoint(
+        project_id: str,
+        req: ManuscriptDraftRequest,
+    ) -> dict[str, Any]:
+        project = store.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+        steps = store.get_step_runs(project_id)
+        return await build_manuscript_draft(
+            project=project,
+            steps=steps,
+            language=req.language,
+            provider=req.provider,
+        )
 
     @app.websocket("/ws/projects/{project_id}")
     async def project_ws(ws: WebSocket, project_id: str) -> None:

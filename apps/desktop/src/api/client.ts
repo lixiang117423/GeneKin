@@ -136,6 +136,30 @@ export class GeneKinApiClient {
     return await resp.blob();
   }
 
+  async downloadProjectExport(
+    projectId: string,
+    kind: "excel" | "ro-crate" | "html-report"
+  ): Promise<Blob> {
+    const resp = await fetch(`${this.baseUrl}/projects/${projectId}/exports/${kind}`, {
+      method: "POST",
+    });
+    if (!resp.ok) {
+      throw new Error(`Export ${kind} failed: HTTP ${resp.status}`);
+    }
+    return await resp.blob();
+  }
+
+  generateManuscriptDraft(
+    projectId: string,
+    language: "zh" | "en",
+    provider?: AIProviderConfig
+  ): Promise<{ mode: string; language: string; methods: string; results: string; bibtex: string }> {
+    return this.request(`/projects/${projectId}/manuscript/draft`, {
+      method: "POST",
+      body: JSON.stringify({ language, provider: provider ?? null }),
+    });
+  }
+
   interpretAI(
     projectId: string,
     scope: string,
